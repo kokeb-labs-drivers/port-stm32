@@ -42,8 +42,9 @@ macros (`I2C4`, `FDCAN2`, `TIM5`, ...) so a peripheral the device lacks is refus
   line): [DMA](dma.md).
 - **DMA engines.** DMA1 and DMA2: streams 0 to 7 with DMAMUX1 on H7, streams 0 to 7 with `CHSEL` on F4, channels 1
   to 8 with DMAMUX1 on G4, channels 1 to 7 with `CSELR` on L4 ([DMA](dma.md)).
-- **Dual-core H7** (`STM32H745xx`, `STM32H747xx`, `STM32H755xx`, `STM32H757xx`) is refused at configure time, and
-  `CORE_CM4` at compile time ([Integration](integration.md)).
+- **Dual-core H7** (`STM32H745xx`, `STM32H747xx`, `STM32H755xx`, `STM32H757xx`) builds for its Cortex-M7 core only
+  (`KB_PORT_STM32_CORE=cm7`); `cm4` is refused at configure time and `CORE_CM4` at compile time
+  ([Integration](integration.md)).
 
 ## Pin notes
 
