@@ -52,7 +52,7 @@ What the port does **not** implement, and why:
 | DMA | The transfers are interrupt driven (CPU copies, no cache maintenance needed); DMA, with the H7 cache rules of [Integration](integration.md), comes later |
 | An asynchronous Start/Poll form of the calls | Not yet a kb-core contract (planned); the port is built to adopt it ([How the port waits](waits.md)) |
 | UART FIFO mode (G4, H7, L4) | Off; at the highest baud rates keep masked sections short |
-| Dual-core STM32H7 | Refused at configure time ([Integration](integration.md)) |
+| Dual-core STM32H7 (H745, H747, H755, H757) | The Cortex-M7 core only (`KB_PORT_STM32_CORE=cm7`); the Cortex-M4 is refused at configure time ([Integration](integration.md)) |
 | CAN FD frames, CAN filters | `CanFrame` is classic CAN; FDCAN runs in classic mode and accepts every frame into RX FIFO 0 |
 | LPTIM, low-power modes, I3C, OCTOSPI, USB | kb-core has no contract for them |
 | `PulseTx` | Not yet a kb-core contract |

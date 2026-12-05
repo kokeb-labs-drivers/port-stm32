@@ -13,6 +13,10 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
   Armv6-M and Armv8-M Baseline, where kb-core's read-modify-write helpers mask interrupts; the G4, H7, F4 and L4
   cores never call it. It depends on a kb-core release that contains ADR-0039 (not yet tagged): the pinned copy
   predates it, so nothing here calls the pair yet and the host tests call it directly.
+- Dual-core STM32H7 (H745, H747, H755, H757) built for the Cortex-M7 core: `KB_PORT_STM32_CORE=cm7` is required on
+  these parts and refused on any other, the port defines `CORE_CM7` itself, and `cm4` is refused at configure time
+  with a message that its support comes later. The `h747_cm7` example board (and its DMA bench linker script) and one
+  CI row build `port_selftest` for it.
 - Figures: a matrix of the bus contracts the port implements (native, adapted, planned, not available) on the home
   page, and a sequence of one transaction through the port on the I2C, SPI, UART and CAN pages, drawn by figkit from
   models in `docs/model/` (light and dark SVG, readable on a phone).

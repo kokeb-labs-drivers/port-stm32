@@ -101,7 +101,16 @@ The rules behind the DMA layer on STM32H7 (observed with an earlier implementati
 
 ## Dual-core H7
 
-The port supports the Cortex-M7 of single-core STM32H7 parts. Dual-core parts (`STM32H745xx`, `STM32H747xx`,
-`STM32H755xx`, `STM32H757xx`) are refused at configure time, and a build with `CORE_CM4` stops at compile time: on
-the second core the EXTI pending bits are in the core-2 registers (`C2PR1`), the port's clock and tables are per
-core, and the peripherals are shared between the cores.
+The port supports the Cortex-M7 of the H7 parts. A dual-core part (`STM32H745xx`, `STM32H747xx`, `STM32H755xx`,
+`STM32H757xx`) is built for one core per build tree, named by `KB_PORT_STM32_CORE`:
+
+- `cm7` is the only value supported today. The port adds `CORE_CM7` (the CMSIS device header needs it) and
+  `KB_PORT_STM32_CORE_CM7` itself; the application does not define either. Use `-DKB_ARM_CORE=cortex-m7f` with the
+  toolchain file. The port's clock is TIM2, as on every H7. The example board is `h747_cm7`.
+- `cm4` is refused at configure time, and a build with `CORE_CM4` stops at compile time: on the second core the EXTI
+  pending bits are in the core-2 registers (`C2PR1`), the port's clock and tables are per core, and the peripherals
+  are shared between the cores.
+- A dual-core part with no `KB_PORT_STM32_CORE` is refused, and so is the variable on any other part.
+
+An image for the Cortex-M7 does not start the Cortex-M4: the application and the option bytes decide how the second
+core is booted.

@@ -2,7 +2,7 @@
 # (boards/<board>/: linker script, HAL configuration, pins). The HAL, CMSIS and the startup file come from
 # STMicroelectronics' repositories at pinned commits (cmake/kb_port_stm32_hal.cmake of the port).
 #   cmake -S examples/stm32 -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake -DEXAMPLE_BOARD=g4
-#   (h7 also needs -DKB_ARM_CORE=cortex-m7f; -DEXAMPLE_RTOS=FREERTOS runs it as a task under FreeRTOS)
+#   (h7 and h747_cm7 also need -DKB_ARM_CORE=cortex-m7f; -DEXAMPLE_RTOS=FREERTOS runs it as a task under FreeRTOS)
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The port-stm32 authors
 cmake_minimum_required(VERSION 3.25)
@@ -11,17 +11,20 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(EXAMPLE_BOARD "g4" CACHE STRING "g4 (STM32G474), h7 (STM32H743), f4 (STM32F446) or l4 (STM32L476)")
-set(_devices g4 STM32G474xx h7 STM32H743xx f4 STM32F446xx l4 STM32L476xx)
+set(EXAMPLE_BOARD "g4" CACHE STRING "g4 (STM32G474), h7 (STM32H743), h747_cm7 (STM32H747, Cortex-M7 core), f4 (STM32F446) or l4 (STM32L476)")
+set(_devices g4 STM32G474xx h7 STM32H743xx h747_cm7 STM32H747xx f4 STM32F446xx l4 STM32L476xx)
 list(FIND _devices "${EXAMPLE_BOARD}" _i)
 if(_i LESS 0)
-  message(FATAL_ERROR "EXAMPLE_BOARD must be g4, h7, f4 or l4, not '${EXAMPLE_BOARD}'")
+  message(FATAL_ERROR "EXAMPLE_BOARD must be g4, h7, h747_cm7, f4 or l4, not '${EXAMPLE_BOARD}'")
 endif()
 math(EXPR _i "${_i} + 1")
 list(GET _devices ${_i} _device)
 set(_board "${CMAKE_CURRENT_LIST_DIR}/boards/${EXAMPLE_BOARD}")
 set(KB_PORT_STM32_DEVICE "${_device}" CACHE STRING "" FORCE)
 set(KB_PORT_STM32_HAL_CONF_DIR "${_board}" CACHE PATH "" FORCE)
+if(EXAMPLE_BOARD STREQUAL "h747_cm7")
+  set(KB_PORT_STM32_CORE cm7 CACHE STRING "" FORCE)
+endif()
 set(EXAMPLE_RTOS "NONE" CACHE STRING "NONE (one loop, kb::rtos's none backend) or FREERTOS (a task)")
 
 get_filename_component(_root "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
