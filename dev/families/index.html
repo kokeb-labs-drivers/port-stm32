@@ -1302,8 +1302,9 @@ macros (<code>I2C4</code>, <code>FDCAN2</code>, <code>TIM5</code>, ...) so a per
   line): <a href="../dma/">DMA</a>.</li>
 <li><strong>DMA engines.</strong> DMA1 and DMA2: streams 0 to 7 with DMAMUX1 on H7, streams 0 to 7 with <code>CHSEL</code> on F4, channels 1
   to 8 with DMAMUX1 on G4, channels 1 to 7 with <code>CSELR</code> on L4 (<a href="../dma/">DMA</a>).</li>
-<li><strong>Dual-core H7</strong> (<code>STM32H745xx</code>, <code>STM32H747xx</code>, <code>STM32H755xx</code>, <code>STM32H757xx</code>) is refused at configure time, and
-  <code>CORE_CM4</code> at compile time (<a href="../integration/">Integration</a>).</li>
+<li><strong>Dual-core H7</strong> (<code>STM32H745xx</code>, <code>STM32H747xx</code>, <code>STM32H755xx</code>, <code>STM32H757xx</code>) builds for its Cortex-M7 core only
+  (<code>KB_PORT_STM32_CORE=cm7</code>); <code>cm4</code> is refused at configure time and <code>CORE_CM4</code> at compile time
+  (<a href="../integration/">Integration</a>).</li>
 </ul>
 <h2 id="pin-notes">Pin notes<a class="headerlink" href="#pin-notes" title="Permanent link">&para;</a></h2>
 <ul>

@@ -1250,6 +1250,18 @@ firmware (<code>tools/check_vectors.cmake</code>); a failure fails the build.</p
 <td>FDCAN1 PD1/PD0</td>
 </tr>
 <tr>
+<td><code>h747_cm7</code></td>
+<td>STM32H747xx, Cortex-M7 core (<code>KB_PORT_STM32_CORE=cm7</code>, set by the example)</td>
+<td><code>cortex-m7f</code></td>
+<td>2 MB, 128 KB (DTCM)</td>
+<td>I2C1 PB8/PB9</td>
+<td>SPI1 PA5/PA6/PB5, PD14</td>
+<td>USART3 PD8/PD9</td>
+<td>TIM4 CH1 PD12</td>
+<td>ADC1 INP15 PA3</td>
+<td>FDCAN1 PD1/PD0</td>
+</tr>
+<tr>
 <td><code>f4</code></td>
 <td>STM32F446xx</td>
 <td><code>cortex-m4f</code></td>
@@ -1282,7 +1294,7 @@ firmware (<code>tools/check_vectors.cmake</code>); a failure fails the build.</p
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>cmake<span class="w"> </span>-S<span class="w"> </span>examples/stm32<span class="w"> </span>-B<span class="w"> </span>build/h7<span class="w"> </span>-G<span class="w"> </span>Ninja<span class="w"> </span>-DCMAKE_TOOLCHAIN_FILE<span class="o">=</span>cmake/arm-none-eabi.cmake<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>-DKB_ARM_CORE<span class="o">=</span>cortex-m7f<span class="w"> </span>-DEXAMPLE_BOARD<span class="o">=</span>h7
 </span></code></pre></div>
-<p>CI builds the four boards bare metal and G4 under FreeRTOS (<code>ci-cmake-matrix.yml</code>). The link reports newlib-nano's
+<p>CI builds the five boards bare metal and G4 under FreeRTOS (<code>ci-cmake-matrix.yml</code>). The link reports newlib-nano's
 unimplemented system calls
 (<code>_close</code>, <code>_read</code>, ...) as warnings: nothing in the firmware calls them.</p>
 <h2 id="flash-and-run">Flash and run<a class="headerlink" href="#flash-and-run" title="Permanent link">&para;</a></h2>

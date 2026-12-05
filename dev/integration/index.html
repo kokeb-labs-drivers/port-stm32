@@ -1407,10 +1407,19 @@ port's streams.</p>
   ES0445): no such buffers.</li>
 </ul>
 <h2 id="dual-core-h7">Dual-core H7<a class="headerlink" href="#dual-core-h7" title="Permanent link">&para;</a></h2>
-<p>The port supports the Cortex-M7 of single-core STM32H7 parts. Dual-core parts (<code>STM32H745xx</code>, <code>STM32H747xx</code>,
-<code>STM32H755xx</code>, <code>STM32H757xx</code>) are refused at configure time, and a build with <code>CORE_CM4</code> stops at compile time: on
-the second core the EXTI pending bits are in the core-2 registers (<code>C2PR1</code>), the port's clock and tables are per
-core, and the peripherals are shared between the cores.</p>
+<p>The port supports the Cortex-M7 of the H7 parts. A dual-core part (<code>STM32H745xx</code>, <code>STM32H747xx</code>, <code>STM32H755xx</code>,
+<code>STM32H757xx</code>) is built for one core per build tree, named by <code>KB_PORT_STM32_CORE</code>:</p>
+<ul>
+<li><code>cm7</code> is the only value supported today. The port adds <code>CORE_CM7</code> (the CMSIS device header needs it) and
+  <code>KB_PORT_STM32_CORE_CM7</code> itself; the application does not define either. Use <code>-DKB_ARM_CORE=cortex-m7f</code> with the
+  toolchain file. The port's clock is TIM2, as on every H7. The example board is <code>h747_cm7</code>.</li>
+<li><code>cm4</code> is refused at configure time, and a build with <code>CORE_CM4</code> stops at compile time: on the second core the EXTI
+  pending bits are in the core-2 registers (<code>C2PR1</code>), the port's clock and tables are per core, and the peripherals
+  are shared between the cores.</li>
+<li>A dual-core part with no <code>KB_PORT_STM32_CORE</code> is refused, and so is the variable on any other part.</li>
+</ul>
+<p>An image for the Cortex-M7 does not start the Cortex-M4: the application and the option bytes decide how the second
+core is booted.</p>
 
 
 

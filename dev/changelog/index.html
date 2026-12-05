@@ -1376,6 +1376,10 @@
 <h2 id="unreleased">[Unreleased]<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
+<li>Dual-core STM32H7 (H745, H747, H755, H757) built for the Cortex-M7 core: <code>KB_PORT_STM32_CORE=cm7</code> is required on
+  these parts and refused on any other, the port defines <code>CORE_CM7</code> itself, and <code>cm4</code> is refused at configure time
+  with a message that its support comes later. The <code>h747_cm7</code> example board (and its DMA bench linker script) and one
+  CI row build <code>port_selftest</code> for it.</li>
 <li>Figures: a matrix of the bus contracts the port implements (native, adapted, planned, not available) on the home
   page, and a sequence of one transaction through the port on the I2C, SPI, UART and CAN pages, drawn by figkit from
   models in <code>docs/model/</code> (light and dark SVG, readable on a phone).</li>

@@ -1324,9 +1324,9 @@
 
 <h1 id="bench-procedure-stm32h7">Bench procedure: STM32H7<a class="headerlink" href="#bench-procedure-stm32h7" title="Permanent link">&para;</a></h1>
 <p>For a single-core STM32H7 board of the H743 class (H743, H753, H750): a Nucleo-H743ZI2 or similar with an ST-LINK
-(SWD and a virtual COM port) and the pins below reachable. The dual-core parts (H745, H747, H755, H757) are refused by
-the port's configure step (<a href="../../../integration/">Integration</a>), so an H747 board cannot run the app until the port
-supports its Cortex-M7 build.</p>
+(SWD and a virtual COM port) and the pins below reachable. The dual-core parts (H745, H747, H755, H757) build for their
+Cortex-M7 core only (<code>KB_PORT_STM32_CORE=cm7</code>, board <code>h747_cm7</code>, <a href="../../../integration/">Integration</a>); the Cortex-M4
+build is refused until it is supported.</p>
 <h2 id="what-is-needed">What is needed<a class="headerlink" href="#what-is-needed" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
