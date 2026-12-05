@@ -2,6 +2,8 @@
 # tag and commit (SOUP, docs/soup.md), and built as the static library kb_port_stm32_hal.
 #
 #   KB_PORT_STM32_DEVICE        the CMSIS device macro, e.g. STM32G474xx, STM32H743xx, STM32F446xx, STM32L476xx
+#   KB_PORT_STM32_CORE          cm7 (cm4 comes later): required for the dual-core STM32H745/H747/H755/H757, refused on
+#                               any other device; the port adds CORE_CM7 itself
 #   KB_PORT_STM32_HAL_CONF_DIR  the folder of the application's stm32<family>xx_hal_conf.h (required)
 #
 # FetchContent takes each repository at the commit below (never a branch): FETCHCONTENT_SOURCE_DIR_<NAME> may point
@@ -46,11 +48,23 @@ function(kb_port_stm32_hal)
                         "device macro (for example STM32G474xx)")
   endif()
   set(family "${CMAKE_MATCH_1}")
+  # Dual-core parts (H745, H747, H755, H757) are built for one core per build tree: KB_PORT_STM32_CORE names it.
+  # The port's clock, EXTI registers and tables are per core (docs/integration.md); cm4 is not supported yet.
+  set(core_define "")
   if(KB_PORT_STM32_DEVICE MATCHES "^STM32H7[45][57]xx$")
-    # Dual-core parts: the second core has its own EXTI pending registers, and the port's clock and tables are per
-    # core (docs/integration.md). Not supported.
-    message(FATAL_ERROR "[kb-port-stm32] ${KB_PORT_STM32_DEVICE} is a dual-core STM32H7: not supported (single-core H7 "
-                        "parts only)")
+    if(NOT DEFINED KB_PORT_STM32_CORE OR KB_PORT_STM32_CORE STREQUAL "")
+      message(FATAL_ERROR "[kb-port-stm32] ${KB_PORT_STM32_DEVICE} is a dual-core STM32H7: set KB_PORT_STM32_CORE to "
+                          "cm7 or cm4 (one build tree per core)")
+    elseif(KB_PORT_STM32_CORE STREQUAL "cm4")
+      message(FATAL_ERROR "[kb-port-stm32] KB_PORT_STM32_CORE=cm4 is not supported yet: cm4 support comes later "
+                          "(only cm7 builds today)")
+    elseif(NOT KB_PORT_STM32_CORE STREQUAL "cm7")
+      message(FATAL_ERROR "[kb-port-stm32] KB_PORT_STM32_CORE '${KB_PORT_STM32_CORE}' is not cm7 or cm4")
+    endif()
+    set(core_define CORE_CM7 KB_PORT_STM32_CORE_CM7)
+  elseif(DEFINED KB_PORT_STM32_CORE AND NOT KB_PORT_STM32_CORE STREQUAL "")
+    message(FATAL_ERROR "[kb-port-stm32] KB_PORT_STM32_CORE is only for the dual-core STM32H745, H747, H755 and H757; "
+                        "${KB_PORT_STM32_DEVICE} has one core")
   endif()
   string(TOLOWER "${family}" low)
   if(NOT EXISTS "${KB_PORT_STM32_HAL_CONF_DIR}/stm32${low}xx_hal_conf.h")
@@ -71,7 +85,8 @@ function(kb_port_stm32_hal)
   add_library(kb_port_stm32_hal STATIC ${sources})
   target_include_directories(kb_port_stm32_hal SYSTEM PUBLIC "${KB_PORT_STM32_HAL_CONF_DIR}"
     "${kb_stm32_hal_SOURCE_DIR}/Inc" "${kb_stm32_device_SOURCE_DIR}/Include" "${kb_cmsis_core_SOURCE_DIR}/Include")
-  target_compile_definitions(kb_port_stm32_hal PUBLIC ${KB_PORT_STM32_DEVICE} USE_HAL_DRIVER KB_PORT_STM32_${family})
+  target_compile_definitions(kb_port_stm32_hal PUBLIC ${KB_PORT_STM32_DEVICE} USE_HAL_DRIVER KB_PORT_STM32_${family}
+                             ${core_define})
   # The HAL's own sources are SOUP: built with their own warnings, not the port's.
   target_compile_options(kb_port_stm32_hal PRIVATE -w)
 
