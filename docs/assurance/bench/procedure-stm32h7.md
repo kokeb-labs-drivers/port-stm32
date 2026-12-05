@@ -1,9 +1,9 @@
 # Bench procedure: STM32H7
 
 For a single-core STM32H7 board of the H743 class (H743, H753, H750): a Nucleo-H743ZI2 or similar with an ST-LINK
-(SWD and a virtual COM port) and the pins below reachable. The dual-core parts (H745, H747, H755, H757) are refused by
-the port's configure step ([Integration](../../integration.md)), so an H747 board cannot run the app until the port
-supports its Cortex-M7 build.
+(SWD and a virtual COM port) and the pins below reachable. The dual-core parts (H745, H747, H755, H757) build for their
+Cortex-M7 core only (`KB_PORT_STM32_CORE=cm7`, board `h747_cm7`, [Integration](../../integration.md)); the Cortex-M4
+build is refused until it is supported.
 
 ## What is needed
 
