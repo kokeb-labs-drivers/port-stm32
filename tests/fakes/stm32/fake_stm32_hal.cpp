@@ -253,6 +253,13 @@ void Fail(const char* function, HAL_StatusTypeDef status, uint32_t error_code, u
 void Hook(const char* function, void (*fn)(void*), void* context) {
   S().hooks.push_back(PendingHook{function, fn, context});
 }
+uint32_t TotalCalls() {
+  uint32_t total = 0U;
+  for (const auto& entry : S().calls) {
+    total += entry.second;
+  }
+  return total;
+}
 uint32_t Calls(const char* function) {
   const auto it = S().calls.find(function);
   return (it == S().calls.end()) ? 0U : it->second;

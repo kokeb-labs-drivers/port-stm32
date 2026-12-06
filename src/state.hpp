@@ -30,12 +30,13 @@
 
 namespace kb::port::stm32 {
 
-inline constexpr std::size_t kGpioPorts = 11U;  ///< A to K.
-inline constexpr std::size_t kExtiLines = 16U;  ///< EXTI0 to EXTI15.
-inline constexpr std::size_t kTimers = 21U;     ///< TIM0 (unused) to TIM20.
-inline constexpr std::size_t kAdcs = 6U;        ///< ADC0 (unused) to ADC5.
-inline constexpr std::size_t kDmaStreams = 16U; ///< DMA1 and DMA2, 8 streams or channels each.
-inline constexpr std::size_t kIwdgs = 3U;       ///< IWDG0 (unused), IWDG1 and IWDG2.
+inline constexpr std::size_t kGpioPorts = 11U;    ///< A to K.
+inline constexpr std::size_t kExtiLines = 16U;    ///< EXTI0 to EXTI15.
+inline constexpr std::size_t kTimers = 21U;       ///< TIM0 (unused) to TIM20.
+inline constexpr std::size_t kAdcs = 6U;          ///< ADC0 (unused) to ADC5.
+inline constexpr std::size_t kDmaStreams = 16U;   ///< DMA1 and DMA2, 8 streams or channels each.
+inline constexpr std::size_t kIwdgs = 3U;         ///< IWDG0 (unused), IWDG1 and IWDG2.
+inline constexpr std::size_t kTimerChannels = 4U; ///< Channels 1 to 4 of a timer.
 
 class DmaStream;
 
@@ -88,6 +89,8 @@ struct PortState {
   std::array<AdcEntry, kAdcs> adcs{};
   std::array<std::atomic<DmaStream*>, kDmaStreams> dma{}; ///< The started stream of each index.
   std::array<std::atomic<bool>, kIwdgs> iwdg_owned{};     ///< The instance has a Watchdog object.
+  /// A timer channel cut by TimerCut::Cut() (index timer * 4 + channel - 1), until Rearm().
+  std::array<std::atomic<bool>, kTimers * kTimerChannels> pwm_cut{};
   std::atomic<bool> reset_taken{false}; ///< The RCC reset flags were read and cleared.
   std::atomic<uint8_t> reset_cause{0U}; ///< The kb::utils::ResetReason they gave.
 };

@@ -2,6 +2,10 @@
 // timer), the timer period and the compare rounding. Platform-free; every HAL call goes through
 // sdk.hpp (src/boundary/timer.cpp). SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32
 // authors
+// State shared with interrupts needs lock-free std::atomic (as in uart.hpp).
+// misra-lint: ignore KB-CPP-012
+#include <atomic>
+#include <cstddef>
 #include <cstdint>
 
 #include "kb/interfaces/types.hpp"
@@ -46,6 +50,11 @@ constexpr uint64_t kCounterSpan = 65536U; // 16-bit prescaler and auto-reload
 // The timer clock of a channel: configured, or the timer's from the RCC.
 [[nodiscard]] uint32_t PwmTimerHz(const PwmConfig& config) noexcept {
   return (config.timer_clock_hz != 0U) ? config.timer_clock_hz : sdk::TimerClockHz(config.timer);
+}
+
+// The latch of a channel's cut (state.hpp), by timer and channel.
+[[nodiscard]] std::atomic<bool>& CutLatch(uint8_t timer, uint8_t channel) noexcept {
+  return sdk::State().pwm_cut[(std::size_t{timer} * kTimerChannels) + (channel - 1U)];
 }
 
 // Gives a channel back; true when it was the timer's last.
@@ -99,12 +108,21 @@ PwmChannel::~PwmChannel() noexcept {
   static_cast<void>(Release());
 }
 
-kb::Status PwmChannel::applyCompare() noexcept {
+bool PwmChannel::applyCompare() noexcept {
   const kb::iface::Duty idle =
       config_.idle_high ? kb::iface::Duty{kb::iface::Duty::kFull} : kb::iface::Duty{0U};
   const kb::iface::Duty level = enabled_ ? duty_ : idle;
-  sdk::PwmSetCompare(config_.timer, config_.channel, CompareFor(level, period_.reload));
-  return error_.Clear();
+  const std::atomic<bool>& cut = CutLatch(config_.timer, config_.channel);
+  if (!cut.load()) {
+    sdk::PwmSetCompare(config_.timer, config_.channel, CompareFor(level, period_.reload));
+  }
+  // Looked at again after the write: a cut from an interrupt between the check and the write is
+  // then written over, so the compare ends low whatever the order.
+  const bool cut_now = cut.load();
+  if (cut_now) {
+    sdk::PwmSetCompare(config_.timer, config_.channel, 0U);
+  }
+  return !cut_now;
 }
 
 kb::Status PwmChannel::EnsureReady() noexcept {
@@ -131,7 +149,8 @@ kb::Status PwmChannel::EnsureReady() noexcept {
     if (ready_) {
       period_ = period;
       enabled_ = false;
-      status = applyCompare();
+      static_cast<void>(applyCompare()); // a latched cut keeps it low; SetDuty() reports it
+      status = error_.Clear();
     }
   }
   return status;
@@ -165,7 +184,8 @@ kb::Status PwmChannel::SetFrequencyHz(uint32_t hz) noexcept {
     if (status == kb::Status::Ok) {
       config_.frequency_hz = hz;
       period_ = period;
-      status = applyCompare();
+      static_cast<void>(applyCompare());
+      status = error_.Clear();
     }
   }
   return status;
@@ -177,7 +197,7 @@ kb::Status PwmChannel::SetDuty(kb::iface::Duty duty) noexcept {
     static_cast<void>(error_.Set(status, port_code::kNotReady));
   } else {
     duty_ = duty;
-    status = applyCompare();
+    status = applyCompare() ? error_.Clear() : error_.Set(kb::Status::Busy, port_code::kCut);
   }
   return status;
 }
@@ -188,7 +208,7 @@ kb::Status PwmChannel::Enable(bool on) noexcept {
     static_cast<void>(error_.Set(status, port_code::kNotReady));
   } else {
     enabled_ = on;
-    status = applyCompare();
+    status = applyCompare() ? error_.Clear() : error_.Set(kb::Status::Busy, port_code::kCut);
   }
   return status;
 }
@@ -206,6 +226,49 @@ kb::Status PwmChannel::Release() noexcept {
     enabled_ = false;
   }
   return status;
+}
+
+// --- TimerCut ------------------------------------------------------------------------------------
+
+kb::Status TimerCut::EnsureReady() noexcept {
+  kb::Status status = kb::Status::Ok;
+  if (!ready_) {
+    const bool valid = sdk::TimerExists(config_.timer) && (config_.channel >= 1U) &&
+                       (config_.channel <= kMaxTimerChannel) && PinOk(config_.pin);
+    if (!valid) {
+      status = kb::Status::InvalidArgument;
+    } else if (sdk::State().timers[config_.timer].use != TimerUse::Pwm) {
+      status = kb::Status::NotReady; // no PwmChannel has started the timer
+    } else {
+      ready_ = true;
+    }
+  }
+  return status;
+}
+
+void TimerCut::Cut() const noexcept {
+  if (ready_) {
+    CutLatch(config_.timer, config_.channel).store(true);
+    sdk::PwmCut(config_.timer, config_.channel);
+  }
+}
+
+void TimerCut::Rearm() const noexcept {
+  if (ready_) {
+    CutLatch(config_.timer, config_.channel).store(false);
+  }
+}
+
+bool TimerCut::IsCut() const noexcept {
+  return ready_ && CutLatch(config_.timer, config_.channel).load();
+}
+
+kb::Result<bool> TimerCut::ReadBack() const noexcept {
+  kb::Result<bool> result = kb::Result<bool>::Failure(kb::Status::NotReady, port_code::kNotReady);
+  if (ready_) {
+    result = kb::Result<bool>::Success(!sdk::PinRead(config_.pin)); // true: low, the safe level
+  }
+  return result;
 }
 
 } // namespace kb::port::stm32

@@ -7,6 +7,14 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
 
 ### Added
 
+- `TimerCut` (`pwm.hpp`, `src/pwm.cpp`, `src/boundary/timer.cpp`): a register-only cut of one PWM channel with the
+  shape of kb-core's `kb::runtime::StopLine` (`kRegisterLevel`, `Cut()`, `ReadBack()`). `Cut()` writes the compare
+  register to 0 and then the update event (two writes, no read-modify-write, no HAL call, no lock, no wait), so it
+  runs from any context and from an interrupt handler. The cut is latched in the port state: `PwmChannel::SetDuty()`
+  and `Enable()` keep the output low and return `Busy` (new port code `kCut`, 0xFF) until `Rearm()`, and a write
+  racing the cut is overwritten. `ReadBack()` reads the pad. Host tests include a mirror of the `StopLine` concept
+  (`tests/stop_line_concept.hpp`), because the pinned kb-core copy does not vendor the runtime part; the pin is not
+  changed here. Not verified on a target: the latency from `Cut()` to the pin (a scope measurement).
 - `Watchdog` (`watchdog.hpp`, `src/watchdog.cpp`, `src/boundary/iwdg.cpp`, `docs/peripherals/watchdog.md`): the IWDG
   as `kb::iface::Watchdog`. `Arm()` picks the smallest prescaler whose 12-bit reload holds the window rounded up,
   writes the start sequence by registers with an update wait bounded in core cycles (the HAL's start waits on

@@ -256,6 +256,7 @@ extern "C" {
 typedef struct {
   volatile uint32_t SR;
   volatile uint32_t DIER;
+  volatile uint32_t EGR;
   struct KbFakeCounter CNT;
   volatile uint32_t PSC;
   volatile uint32_t ARR;
@@ -316,6 +317,7 @@ typedef struct {
 #define TIM_CHANNEL_3 0x00000008U
 #define TIM_CHANNEL_4 0x0000000CU
 #define TIM_EVENTSOURCE_UPDATE 0x00000001U
+#define TIM_EGR_UG 0x00000001U
 #define TIM_FLAG_UPDATE 0x00000001U
 #define TIM_IT_UPDATE 0x00000001U
 HAL_StatusTypeDef HAL_TIM_PWM_Init(TIM_HandleTypeDef* h);

@@ -161,6 +161,13 @@ void UartTxInterrupts(uint8_t instance, bool empty, bool complete) noexcept;
 void PwmSetCompare(uint8_t timer, uint8_t channel, uint32_t compare) noexcept;
 [[nodiscard]] uint32_t PwmStop(uint8_t timer, uint8_t channel) noexcept;
 [[nodiscard]] uint32_t PwmDeInit(uint8_t timer) noexcept;
+/**
+ * @brief Forces the channel's output inactive by registers only: the compare register to 0 (PWM
+ * mode 1 holds the output low), then an update event so the compare takes effect now, not at the
+ * end of the period. Two writes, no read-modify-write, no HAL call, no lock, no wait: safe from
+ * any context and from an interrupt handler. The timer must have been started by a PwmChannel.
+ */
+void PwmCut(uint8_t timer, uint8_t channel) noexcept;
 
 // --- CAN ----------------------------------------------------------------------------------------
 [[nodiscard]] bool CanExists(uint8_t controller) noexcept;

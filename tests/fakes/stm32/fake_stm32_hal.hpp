@@ -29,6 +29,8 @@ void Hook(const char* function, void (*fn)(void*), void* context);
  * "CAN" (receive): the interrupt APIs start and return HAL_OK, but no callback runs.
  */
 void Stall(const char* area, bool on);
+/** @brief Calls of every function (and every counted register access) since Reset(). */
+[[nodiscard]] uint32_t TotalCalls();
 /** @brief Calls of `function` since Reset(). */
 [[nodiscard]] uint32_t Calls(const char* function);
 [[nodiscard]] bool ClockEnabled(const char* name);
