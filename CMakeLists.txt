@@ -26,7 +26,7 @@ set(KB_PORT_STM32_HAL_CONF_DIR "" CACHE PATH "Folder of the application's stm32<
 # One source per public header (src/<stem>.cpp; tools/check_layout.py checks it).
 set(KB_PORT_STM32_LOGIC_SOURCES
     src/adc.cpp src/adc_stream.cpp src/can.cpp src/completion.cpp src/dma.cpp src/error.cpp src/gpio.cpp src/i2c.cpp
-    src/log.cpp src/port.cpp src/pwm.cpp src/spi.cpp src/spi_dma.cpp src/time.cpp src/uart.cpp)
+    src/irq.cpp src/log.cpp src/port.cpp src/pwm.cpp src/spi.cpp src/spi_dma.cpp src/time.cpp src/uart.cpp)
 # The only files that include HAL or CMSIS headers (deviations/boundary-files.yml).
 # One file per HAL component, in src/boundary/ (tools/check_layout.py); the vectors are a file of their own below.
 set(KB_PORT_STM32_BOUNDARY_SOURCES

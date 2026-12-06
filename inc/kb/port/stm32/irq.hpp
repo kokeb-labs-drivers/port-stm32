@@ -11,6 +11,8 @@
  * call the HAL's interrupt handler of the open handle, which ends in the HAL callbacks the port
  * defines (HAL_I2C_MasterTxCpltCallback and the others, docs/peripherals/interrupts.md).
  *
+ * The header also declares kb-core's interrupt-mask pair, kb_port_irq_save and kb_port_irq_restore.
+ *
  * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 The port-stm32 authors
  */
@@ -18,6 +20,19 @@
 #define KB_PORT_STM32_IRQ_HPP
 
 #include <cstdint>
+
+/**
+ * @brief The interrupt-mask pair kb-core's read-modify-write helpers call on cores without atomic
+ * instructions (Armv6-M, Armv8-M Baseline; kb/utils/atomic_rmw.hpp). Plain C functions with
+ * kb names, defined in src/irq.cpp over PRIMASK; see docs/interrupt-mask.md.
+ */
+extern "C" {
+/** @brief Masks interrupts and returns the state to give kb_port_irq_restore(): the PRIMASK before.
+ */
+[[nodiscard]] uint32_t kb_port_irq_save(void) noexcept;
+/** @brief Restores the state kb_port_irq_save() returned; nested pairs restore in reverse order. */
+void kb_port_irq_restore(uint32_t state) noexcept;
+}
 
 namespace kb::port::stm32 {
 

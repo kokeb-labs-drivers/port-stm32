@@ -3,12 +3,11 @@
 # src/boundary/<component>.cpp for every HAL component". Every entry carries its reason; an entry that no longer
 # matches a file fails the check, so the lists cannot go stale.
 
-# Public headers without a source file of the same stem.
+# Public headers without a source file of the same stem. (irq.hpp has one, src/irq.cpp: the interrupt-mask pair; its
+# interrupt entry points are defined next to the handles they read, in src/boundary/<component>.cpp (uart, i2c, spi,
+# adc, can), src/gpio.cpp (EXTI), src/time.cpp (the clock's timer) and src/dma.cpp (the DMA streams' dispatch), and
+# called by src/boundary/vectors.cpp.)
 header_only:
-  irq: >-
-    declarations only: the interrupt entry points it names are defined next to the handles they read, in
-    src/boundary/<component>.cpp (uart, i2c, spi, adc, can), src/gpio.cpp (EXTI), src/time.cpp (the clock's
-    timer) and src/dma.cpp (the DMA streams' dispatch), and called by src/boundary/vectors.cpp
   version: >-
     constants only; the version is checked against CMakeLists.txt and CHANGELOG.md by the static_assert in
     src/port.cpp (the translation unit of port.hpp)
