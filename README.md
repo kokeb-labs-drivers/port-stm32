@@ -23,7 +23,7 @@ H7, F4 and L4** families. Drivers written against the kb contracts run on an STM
 | `AdcChannel` | `AdcChannel` | `hal_adc`, single conversion ended by its interrupt, calibration on G4, H7, L4 |
 | `kb::dma::Stream` producer | `AdcDmaStream` | timer-triggered scan by circular DMA, overrun counted, one-shot fallback reported ([DMA](docs/dma.md)) |
 | `PwmOutput` | `PwmChannel` | `hal_tim`, PWM mode 1 |
-| `kb::runtime::StopLine` | `TimerCut` | a PWM channel forced low by two register writes (compare 0, update event) from any context, latched against the channel's own writes, pad read-back |
+| `kb::runtime::StopLine` | `TimerCut` | a PWM channel forced low by two register writes (compare 0, update event) from any context, pad read-back |
 | `CanBus` | `CanController` | `hal_fdcan` (G4, H7, classic frames) or `hal_can` (F4, L4), receive interrupt into a ring, bus-off recovery |
 | `MonotonicClock`, `BusyWait`, `LogSink` | `Clock`, `BusyWait`, `ItmLogSink` / `UartLogSink` | TIM2/TIM5 at 1 MHz extended to 64 bits, DWT cycle counter, ITM or a `Uart` |
 | `Watchdog` | `Watchdog` | IWDG by registers: smallest prescaler for the window, kick refused before the arm, reset cause read once, debug-freeze readout |

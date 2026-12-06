@@ -284,8 +284,8 @@ void SpiDmaFinish(uint8_t instance) noexcept;
 [[nodiscard]] bool IwdgExists(uint8_t instance) noexcept;
 /**
  * @brief Starts the IWDG and writes `setting`: the enable key, the access key, PR and RLR, a wait
- * bounded in core cycles (48 ms) for the update flags to clear, then the reload key. Timeout
- * leaves the IWDG running at its reset values.
+ * bounded in core cycles (120 ms) for the update flags to clear, then the reload key. On timeout
+ * the IWDG is running with whatever PR and RLR hold, which may or may not be the new values.
  */
 [[nodiscard]] uint32_t IwdgStart(uint8_t instance, const IwdgSetting& setting) noexcept;
 /** @brief One write of the reload key: atomic, no lock, safe from any context. */

@@ -26,7 +26,9 @@ namespace {
 constexpr uint32_t kKeyReload = 0xAAAAU; // IWDG_KR: reload the counter
 constexpr uint32_t kKeyEnable = 0xCCCCU; // IWDG_KR: start the watchdog
 constexpr uint32_t kKeyAccess = 0x5555U; // IWDG_KR: allow writes to PR and RLR
-constexpr uint32_t kUpdateMs = 48U;      // the longest the PR and RLR update may take (the HAL's)
+// The longest the PR and RLR update may take: five low-speed clock cycles of the slowest
+// oscillator (17 kHz on F4) at the largest prescaler is about 90 ms. It runs once, at boot.
+constexpr uint32_t kUpdateMs = 120U;
 constexpr uint32_t kMsPerSecond = 1000U;
 
 [[nodiscard]] IWDG_TypeDef* IwdgOf(uint8_t instance) noexcept {
@@ -89,6 +91,8 @@ uint32_t IwdgStart(uint8_t instance, const IwdgSetting& setting) noexcept {
   IWDG_TypeDef* const iwdg = IwdgOf(instance);
   uint32_t code = VendorCode(hal::kError, 0U);
   if (iwdg != nullptr) {
+    // The window register (WINR) is not written: it resets to its maximum, which disables the
+    // window, on F4, G4, L4 and H7, and nothing in this port enables it.
     iwdg->KR = kKeyEnable;
     iwdg->KR = kKeyAccess;
     iwdg->PR = setting.prescaler;

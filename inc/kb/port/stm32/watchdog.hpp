@@ -26,8 +26,8 @@
  * | `InvalidArgument` | Window 0 or longer than the prescaler 256 and reload 4096 hold |
  * | `AlreadyStarted` | Armed with another window |
  * | `Busy` | The instance belongs to another object, or another call is arming |
- * | `Timeout` | The IWDG did not take the values in time; it runs at its reset window, so the part
- * resets unless the application arms again |
+ * | `Timeout` | The IWDG did not take the values in time; it runs with whatever values it holds
+ * (not necessarily the new ones), so arm again or expect a reset |
  *
  * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 The port-stm32 authors
@@ -120,10 +120,9 @@ public:
   }
   /** @brief The debug-freeze bit of the instance, read from the debug unit (changes nothing). */
   [[nodiscard]] DebugFreeze DebugFreezeState() const noexcept;
-  /** @brief True once Arm() has succeeded. */
-  [[nodiscard]] bool Armed() const noexcept {
-    return phase_.load(std::memory_order_acquire) == kArmed;
-  }
+  /** @brief True once the instance was armed, by this object or an earlier one (an armed IWDG
+   * stays armed). */
+  [[nodiscard]] bool Armed() const noexcept;
   /** @brief The kicks Kick() refused because the IWDG was not armed. */
   [[nodiscard]] uint32_t RefusedKicks() const noexcept {
     return refused_.load(std::memory_order_relaxed);
@@ -134,17 +133,11 @@ public:
   }
 
 private:
-  static constexpr uint8_t kIdle = 0U;
-  static constexpr uint8_t kArming = 1U;
-  static constexpr uint8_t kArmed = 2U;
-
   [[nodiscard]] kb::Status startHardware(const IwdgSetting& setting) noexcept;
 
   WatchdogConfig config_;
   LastErrorRecord error_;
-  IwdgSetting armed_setting_{};
   kb::utils::ResetReason cause_{kb::utils::ResetReason::Unknown};
-  std::atomic<uint8_t> phase_{kIdle};
   std::atomic<uint32_t> refused_{0U};
   bool ready_{false};
 };

@@ -31,17 +31,18 @@ channel whose timer has other channels open is refused the same way.
 
 | Call | What |
 | --- | --- |
-| `EnsureReady()` | Checks the timer, channel and pin, and that a `PwmChannel` runs on the timer (else `NotReady`) |
+| `EnsureReady()` | Checks the timer, channel, pin and `idle_high` (refused), and that a `PwmChannel` runs on the timer (else `NotReady`) |
 | `Cut()` | The compare register to 0, then an update event: two writes, no read-modify-write, no HAL call, no lock, no wait. In PWM mode 1 a compare of 0 holds the pin low; the update event makes it take effect now, not at the end of the period. Safe from any context and from an interrupt handler. Before `EnsureReady()` it does nothing |
 | `ReadBack()` | Reads the pad (IDR) through the HAL, so a stuck or shorted output shows: `Ok(true)` is the safe (low) level. For tasks, not for the cut path |
-| `Rearm()` | Ends the latch; the output stays low until the owner calls `SetDuty()` or `Enable()` |
 
-The cut is latched: while it holds, the channel's `SetDuty()` and `Enable()` (either value, so an idle-high channel
-is not driven high either) keep the output low and return `Busy` (port code `kCut`), and a channel opened again
-starts low. A control loop that has not yet seen the trip therefore cannot undo it. The update event restarts the
-counter, so the other channels of the timer lose their phase: acceptable when stopping. The safe level is low; a load
-that a high level de-energises needs a line of its own. The latency from a call to the pin is a scope measurement
-(a bench measurement), not a claim of this page.
+The cut is not latched. The channel's compare is preloaded (the HAL turns that on), so a `SetDuty()` or `Enable()`
+that runs after `Cut()` writes the preload and the duty comes back at the next update event, within one period. The
+owner of the safe stop (the authority and its latch in kb-core's runtime) must not call them on a cut channel until
+it re-enables it on purpose; this port does not stop a racing writer. A channel with `idle_high` is refused by
+`EnsureReady()` (`InvalidArgument`): low would energise its load. The update event restarts the counter, so the other
+channels of the timer lose their phase: acceptable when stopping. The safe level is low; a load that a high level
+de-energises needs a line of its own. The latency from a call to the pin is a scope measurement (a bench
+measurement), not a claim of this page.
 
 ## Pins and clock
 

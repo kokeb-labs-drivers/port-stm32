@@ -30,13 +30,12 @@
 
 namespace kb::port::stm32 {
 
-inline constexpr std::size_t kGpioPorts = 11U;    ///< A to K.
-inline constexpr std::size_t kExtiLines = 16U;    ///< EXTI0 to EXTI15.
-inline constexpr std::size_t kTimers = 21U;       ///< TIM0 (unused) to TIM20.
-inline constexpr std::size_t kAdcs = 6U;          ///< ADC0 (unused) to ADC5.
-inline constexpr std::size_t kDmaStreams = 16U;   ///< DMA1 and DMA2, 8 streams or channels each.
-inline constexpr std::size_t kIwdgs = 3U;         ///< IWDG0 (unused), IWDG1 and IWDG2.
-inline constexpr std::size_t kTimerChannels = 4U; ///< Channels 1 to 4 of a timer.
+inline constexpr std::size_t kGpioPorts = 11U;  ///< A to K.
+inline constexpr std::size_t kExtiLines = 16U;  ///< EXTI0 to EXTI15.
+inline constexpr std::size_t kTimers = 21U;     ///< TIM0 (unused) to TIM20.
+inline constexpr std::size_t kAdcs = 6U;        ///< ADC0 (unused) to ADC5.
+inline constexpr std::size_t kDmaStreams = 16U; ///< DMA1 and DMA2, 8 streams or channels each.
+inline constexpr std::size_t kIwdgs = 3U;       ///< IWDG0 (unused), IWDG1 and IWDG2.
 
 class DmaStream;
 
@@ -78,6 +77,13 @@ struct AdcEntry {
   Completion conversion; ///< Completed by the end-of-conversion interrupt.
 };
 
+/** @brief One IWDG instance: who has it and what it was armed with (it cannot be stopped). */
+struct IwdgEntry {
+  std::atomic<bool> owned{false};    ///< A Watchdog object has the instance.
+  std::atomic<uint8_t> phase{0U};    ///< 0 idle, 1 arming, 2 armed (watchdog.cpp).
+  std::atomic<uint32_t> setting{0U}; ///< The armed prescaler in bits 16 and up, the reload below.
+};
+
 /** @brief Everything the port shares between its objects and its interrupts. */
 struct PortState {
   std::array<uint16_t, kGpioPorts> pin_claims{};
@@ -88,9 +94,7 @@ struct PortState {
   std::atomic<uint8_t> clock_timer{0U};              ///< The first started clock's timer; 0 before.
   std::array<AdcEntry, kAdcs> adcs{};
   std::array<std::atomic<DmaStream*>, kDmaStreams> dma{}; ///< The started stream of each index.
-  std::array<std::atomic<bool>, kIwdgs> iwdg_owned{};     ///< The instance has a Watchdog object.
-  /// A timer channel cut by TimerCut::Cut() (index timer * 4 + channel - 1), until Rearm().
-  std::array<std::atomic<bool>, kTimers * kTimerChannels> pwm_cut{};
+  std::array<IwdgEntry, kIwdgs> iwdgs{};
   std::atomic<bool> reset_taken{false}; ///< The RCC reset flags were read and cleared.
   std::atomic<uint8_t> reset_cause{0U}; ///< The kb::utils::ResetReason they gave.
 };

@@ -41,8 +41,14 @@ constexpr uint64_t kMsPerSecond = 1000U;
   return static_cast<kb::utils::ResetReason>(state.reset_cause.load());
 }
 
-[[nodiscard]] bool SameSetting(const IwdgSetting& a, const IwdgSetting& b) noexcept {
-  return (a.prescaler == b.prescaler) && (a.reload == b.reload);
+constexpr uint8_t kIdle = 0U;
+constexpr uint8_t kArming = 1U;
+constexpr uint8_t kArmed = 2U;
+constexpr uint32_t kPrescalerShift = 16U;
+
+// The prescaler and reload of a setting in one word, for the shared state.
+[[nodiscard]] uint32_t Pack(const IwdgSetting& setting) noexcept {
+  return (uint32_t{setting.prescaler} << kPrescalerShift) | setting.reload;
 }
 } // namespace
 
@@ -96,7 +102,7 @@ kb::utils::ResetReason MapResetFlags(uint32_t flags) noexcept {
 
 Watchdog::~Watchdog() noexcept {
   if (ready_) {
-    sdk::State().iwdg_owned[config_.instance].store(false);
+    sdk::State().iwdgs[config_.instance].owned.store(false);
   }
 }
 
@@ -105,7 +111,7 @@ kb::Status Watchdog::EnsureReady() noexcept {
   if (!ready_) {
     if ((config_.instance >= kIwdgs) || !sdk::IwdgExists(config_.instance)) {
       status = error_.Set(kb::Status::InvalidArgument, port_code::kInvalidArgument);
-    } else if (sdk::State().iwdg_owned[config_.instance].exchange(true)) {
+    } else if (sdk::State().iwdgs[config_.instance].owned.exchange(true)) {
       status = error_.Set(kb::Status::Busy, port_code::kOwned);
     } else {
       cause_ = LatchedResetCause();
@@ -117,19 +123,20 @@ kb::Status Watchdog::EnsureReady() noexcept {
 }
 
 kb::Status Watchdog::startHardware(const IwdgSetting& setting) noexcept {
+  IwdgEntry& entry = sdk::State().iwdgs[config_.instance];
   uint8_t expected = kIdle;
   kb::Status status = kb::Status::Busy;
-  if (phase_.compare_exchange_strong(expected, kArming)) {
+  if (entry.phase.compare_exchange_strong(expected, kArming)) {
     const uint32_t code = sdk::IwdgStart(config_.instance, setting);
     status = error_.Set(MapHalStatus(code & 0xFFU), code);
     if (status == kb::Status::Ok) {
-      armed_setting_ = setting;
-      phase_.store(kArmed, std::memory_order_release);
+      entry.setting.store(Pack(setting));
+      entry.phase.store(kArmed, std::memory_order_release);
     } else {
-      phase_.store(kIdle);
+      entry.phase.store(kIdle);
     }
   } else if (expected == kArmed) {
-    status = SameSetting(armed_setting_, setting)
+    status = (entry.setting.load() == Pack(setting))
                  ? error_.Clear()
                  : error_.Set(kb::Status::AlreadyStarted, port_code::kConflict);
   } else {
@@ -152,11 +159,16 @@ kb::Status Watchdog::Arm(kb::Milliseconds window) noexcept {
 }
 
 void Watchdog::Kick() noexcept {
-  if (phase_.load(std::memory_order_acquire) == kArmed) {
+  if (Armed()) {
     sdk::IwdgReload(config_.instance);
   } else {
     refused_.fetch_add(1U, std::memory_order_relaxed);
   }
+}
+
+bool Watchdog::Armed() const noexcept {
+  return ready_ &&
+         (sdk::State().iwdgs[config_.instance].phase.load(std::memory_order_acquire) == kArmed);
 }
 
 DebugFreeze Watchdog::DebugFreezeState() const noexcept {

@@ -74,8 +74,6 @@ inline constexpr uint32_t kPlacement = 0xFCU;
 inline constexpr uint32_t kTooLarge = 0xFDU;
 /** @brief An NVIC priority written from the board's assignment did not read back. */
 inline constexpr uint32_t kPriority = 0xFEU;
-/** @brief A PWM channel was cut (TimerCut::Cut()) and has not been re-armed (TimerCut::Rearm()). */
-inline constexpr uint32_t kCut = 0xFFU;
 } // namespace port_code
 
 /**
@@ -128,7 +126,6 @@ inline constexpr uint8_t kLowestIrqPriority = 15U;
   case hal::kBusy:
   case port_code::kLockTimeout:
   case port_code::kOwned:
-  case port_code::kCut:
     out = kb::Status::Busy;
     break;
   case hal::kTimeout:

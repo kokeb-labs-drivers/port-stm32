@@ -1,6 +1,5 @@
-// TimerCut over the fake timers: the register-only cut, its latch against the PwmChannel, its
-// read-back of the pad, and the StopLine shape. Test code.
-// SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// TimerCut over the fake timers: the register-only cut, its read-back of the pad, and the StopLine
+// shape. Test code. SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
 #include "stop_line_concept.hpp"
 #include "support.hpp"
 
@@ -26,6 +25,7 @@ stm::TimerCutConfig CutOf(const stm::PwmConfig& pwm) {
   c.timer = pwm.timer;
   c.channel = pwm.channel;
   c.pin = pwm.pin;
+  c.idle_high = pwm.idle_high;
   return c;
 }
 
@@ -79,7 +79,6 @@ KB_TEST("timer cut: before it is ready it writes nothing") {
   stm::TimerCut cut{CutOf(Pwm())}; // EnsureReady() not called
   cut.Cut();
   KB_CHECK_EQ(Compare(), duty);
-  KB_CHECK(!cut.IsCut());
 }
 
 KB_TEST("timer cut: two register writes, no HAL call, the output low at once") {
@@ -97,53 +96,34 @@ KB_TEST("timer cut: two register writes, no HAL call, the output low at once") {
   KB_CHECK_EQ(fake::TotalCalls(), calls); // no HAL function, no counted access
   KB_CHECK_EQ(Compare(), 0U);
   KB_CHECK_EQ(kb_fake_tim[kTimer].EGR, TIM_EGR_UG); // the compare is taken now
-  KB_CHECK(cut.IsCut());
-  cut.Cut(); // again: the same
+  cut.Cut();                                        // again: the same
   KB_CHECK_EQ(Compare(), 0U);
-  cut.Rearm();
 }
 
-KB_TEST("timer cut: the cut is latched against the channel's own writes until Rearm") {
+KB_TEST("timer cut: the cut is not latched, a later duty returns at the next update") {
   Fresh();
-  stm::PwmConfig config = Pwm();
-  config.idle_high = true; // disabled it would sit high: the cut still holds it low
-  stm::PwmChannel pwm{config};
+  stm::PwmChannel pwm{Pwm()};
   KB_REQUIRE(pwm.EnsureReady() == Status::Ok);
-  KB_REQUIRE(pwm.SetDuty(Duty{5000U}) == Status::Ok);
-  KB_REQUIRE(pwm.Enable(true) == Status::Ok);
-  stm::TimerCut cut{CutOf(config)};
+  stm::TimerCut cut{CutOf(Pwm())};
   KB_REQUIRE(cut.EnsureReady() == Status::Ok);
   cut.Cut();
-  KB_CHECK_EQ(pwm.SetDuty(Duty{7500U}), Status::Busy);
-  KB_CHECK(FailedWith(pwm.LastError(), Status::Busy, stm::port_code::kCut));
-  KB_CHECK_EQ(Compare(), 0U);
-  KB_CHECK_EQ(pwm.Enable(true), Status::Busy);
-  KB_CHECK_EQ(pwm.Enable(false), Status::Busy); // idle high is not written either
-  KB_CHECK_EQ(Compare(), 0U);
-  KB_CHECK_EQ(pwm.SetFrequencyHz(2000U), Status::Ok); // the period changes, the output stays low
-  KB_CHECK_EQ(Compare(), 0U);
-  cut.Rearm();
-  KB_CHECK(!cut.IsCut());
-  KB_CHECK_EQ(Compare(), 0U); // nothing drives it until the owner does
+  KB_CHECK_EQ(pwm.SetDuty(Duty{5000U}), Status::Ok); // the owner of the stop must not do this
   KB_CHECK_EQ(pwm.Enable(true), Status::Ok);
-  KB_CHECK_EQ(Compare(), stm::PwmChannel::CompareFor(Duty{7500U}, pwm.Reload()));
+  KB_CHECK(Compare() != 0U);
 }
 
-KB_TEST("timer cut: a channel opened again after a cut starts low and says so on the first duty") {
+KB_TEST("timer cut: an idle-high channel is refused, low would energise its load") {
   Fresh();
-  stm::TimerCut cut{CutOf(Pwm())};
-  {
-    stm::PwmChannel first{Pwm()};
-    KB_REQUIRE(first.EnsureReady() == Status::Ok);
-    KB_REQUIRE(cut.EnsureReady() == Status::Ok);
-    cut.Cut();
-  }
-  stm::PwmChannel second{Pwm()};
-  KB_REQUIRE(second.EnsureReady() == Status::Ok);
-  KB_CHECK_EQ(Compare(), 0U);
-  KB_CHECK_EQ(second.SetDuty(Duty{5000U}), Status::Busy);
-  cut.Rearm();
-  KB_CHECK_EQ(second.SetDuty(Duty{5000U}), Status::Ok);
+  stm::PwmConfig config = Pwm();
+  config.idle_high = true;
+  stm::PwmChannel pwm{config};
+  KB_REQUIRE(pwm.EnsureReady() == Status::Ok);
+  stm::TimerCutConfig c = CutOf(config);
+  KB_CHECK(c.idle_high);
+  stm::TimerCut cut{c};
+  KB_CHECK_EQ(cut.EnsureReady(), Status::InvalidArgument);
+  cut.Cut(); // not ready: nothing written
+  KB_CHECK_EQ(Compare(), pwm.Reload() + 1U);
 }
 
 KB_TEST("timer cut: the read-back is the pad, so a stuck output shows") {
@@ -161,7 +141,6 @@ KB_TEST("timer cut: the read-back is the pad, so a stuck output shows") {
   kb::Result<bool> high = cut.ReadBack();
   KB_REQUIRE(high.IsOk());
   KB_CHECK(!high.Value());
-  cut.Rearm();
 }
 
 KB_TEST("timer cut: CutAll over two lines cuts both, in order") {
@@ -184,6 +163,4 @@ KB_TEST("timer cut: CutAll over two lines cuts both, in order") {
   sl::CutAll(cut_a, cut_b);
   KB_CHECK_EQ(kb_fake_tim[kTimer].CCR[2], 0U);
   KB_CHECK_EQ(kb_fake_tim[kTimer].CCR[3], 0U);
-  cut_a.Rearm();
-  cut_b.Rearm();
 }

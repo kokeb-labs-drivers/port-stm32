@@ -22,6 +22,9 @@ constexpr uint32_t kKeyAccess = 0x5555U;
 // A new boot: the port has not read the reset flags yet (a test seam, the state is the port's).
 void NewBoot() {
   stm::sdk::State().reset_taken.store(false);
+  for (stm::IwdgEntry& entry : stm::sdk::State().iwdgs) {
+    entry.phase.store(0U);
+  }
 }
 
 const std::vector<uint32_t>& Keys() {
@@ -136,6 +139,7 @@ KB_TEST("watchdog: the update flags are waited for, within a bound") {
     KB_CHECK_EQ(Keys().back(), kKeyReload);
   }
   Fresh();
+  NewBoot();
   stm::Watchdog stuck{stm::WatchdogConfig{}};
   fake::IwdgBusyReads(1000000U);
   fake::SetCycleStep(100000U); // 48 ms at 16 MHz is 768000 cycles
@@ -232,6 +236,26 @@ KB_TEST("watchdog: the instance is checked, claimed and given back") {
   KB_CHECK_EQ(second.Arm(kb::Milliseconds{100U}), Status::Ok);
   KB_CHECK_EQ(kb_fake_iwdg[2].RLR, 799U);
 #endif
+}
+
+KB_TEST("watchdog: what an instance was armed with outlives the object that armed it") {
+  Fresh();
+  NewBoot();
+  {
+    stm::Watchdog first{stm::WatchdogConfig{}};
+    KB_REQUIRE(first.Arm(kb::Milliseconds{100U}) == Status::Ok);
+  }
+  stm::Watchdog second{stm::WatchdogConfig{}};
+  KB_CHECK(!second.Armed()); // not ready yet
+  KB_CHECK_EQ(second.Arm(kb::Milliseconds{200U}), Status::AlreadyStarted);
+  KB_CHECK_EQ(kb_fake_iwdg[1].RLR, 799U); // the running window was not rewritten
+  const size_t keys = Keys().size();
+  KB_CHECK_EQ(second.Arm(kb::Milliseconds{100U}), Status::Ok);
+  KB_CHECK_EQ(Keys().size(), keys);
+  KB_CHECK(second.Armed());
+  second.Kick();
+  KB_CHECK_EQ(second.RefusedKicks(), 0U);
+  KB_CHECK_EQ(Keys().size(), keys + 1U);
 }
 
 KB_TEST("watchdog: the debug-freeze bit is read and never written") {

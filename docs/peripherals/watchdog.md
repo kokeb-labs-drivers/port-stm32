@@ -9,12 +9,12 @@ registers (the HAL's own start waits on `HAL_GetTick()`, which the port never re
 | Call | What |
 | --- | --- |
 | `EnsureReady()` | Claims the instance (a second object on it gets `Busy`) and latches the reset cause |
-| `Arm(window)` | Writes the enable key, the access key, the prescaler and the reload, waits (at most 48 ms of core cycles) for the update flags to clear, then writes the reload key; once started the IWDG cannot be stopped |
+| `Arm(window)` | Writes the enable key, the access key, the prescaler and the reload, waits (at most 120 ms of core cycles, enough for the slowest oscillator at the largest prescaler) for the update flags to clear, then writes the reload key; once started the IWDG cannot be stopped |
 | `Kick()` | One write of the reload key: atomic, no lock, no wait, safe from any context |
 | `ResetCause()` | The cause latched by `EnsureReady()`; `Unknown` before it |
 | `DebugFreezeState()` | Reads the debug unit's bit that stops the IWDG while the core is halted (`Runs`, `Frozen`, `Unknown`); writes nothing |
 
-`Kick()` before a successful `Arm()` is refused: nothing is written, `RefusedKicks()` counts it. A kick written to
+The armed window is kept per instance, not per object: an object made later on an armed instance gets `Ok` for the same hardware window and `AlreadyStarted` for another. `Kick()` before a successful `Arm()` is refused: nothing is written, `RefusedKicks()` counts it. A kick written to
 an IWDG nobody has armed would hide a missing `Arm()`.
 
 ## The window
@@ -51,7 +51,7 @@ single power flag (G4, L4) report it as `PowerOn`. Nothing else in the applicati
 | `InvalidArgument` | Window 0 or longer than the hardware holds; an instance the device does not have (IWDG2 on most parts) |
 | `AlreadyStarted` | Already armed with another window |
 | `Busy` | The instance belongs to another object, or another call is arming |
-| `Timeout` | The IWDG did not take the values: it runs at its reset window (512 ms at 32 kHz), so the part resets unless `Arm()` is called again; the object stays unarmed and refuses kicks |
+| `Timeout` | The IWDG did not take the values: it is running with whatever it holds (the reset window, or the new values if only the flag was late), so the part may reset unless `Arm()` is called again; the instance stays unarmed and kicks are refused |
 
 ## Debug freeze
 

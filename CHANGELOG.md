@@ -10,16 +10,17 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
 - `TimerCut` (`pwm.hpp`, `src/pwm.cpp`, `src/boundary/timer.cpp`): a register-only cut of one PWM channel with the
   shape of kb-core's `kb::runtime::StopLine` (`kRegisterLevel`, `Cut()`, `ReadBack()`). `Cut()` writes the compare
   register to 0 and then the update event (two writes, no read-modify-write, no HAL call, no lock, no wait), so it
-  runs from any context and from an interrupt handler. The cut is latched in the port state: `PwmChannel::SetDuty()`
-  and `Enable()` keep the output low and return `Busy` (new port code `kCut`, 0xFF) until `Rearm()`, and a write
-  racing the cut is overwritten. `ReadBack()` reads the pad. Host tests include a mirror of the `StopLine` concept
+  runs from any context and from an interrupt handler. Not latched: a `SetDuty()` after the cut reloads the duty at
+  the next update (the compare is preloaded), so the owner of the safe stop must not issue one; a channel with
+  `idle_high` is refused. `ReadBack()` reads the pad. Host tests include a mirror of the `StopLine` concept
   (`tests/stop_line_concept.hpp`), because the pinned kb-core copy does not vendor the runtime part; the pin is not
   changed here. Not verified on a target: the latency from `Cut()` to the pin (a scope measurement).
 - `Watchdog` (`watchdog.hpp`, `src/watchdog.cpp`, `src/boundary/iwdg.cpp`, `docs/peripherals/watchdog.md`): the IWDG
   as `kb::iface::Watchdog`. `Arm()` picks the smallest prescaler whose 12-bit reload holds the window rounded up,
   writes the start sequence by registers with an update wait bounded in core cycles (the HAL's start waits on
   `HAL_GetTick()`), refuses another window (`AlreadyStarted`), a window of 0 or too long (`InvalidArgument`) and an
-  instance already owned (`Busy`). `Kick()` is one write of the reload key and is refused, counted and not written,
+  instance already owned (`Busy`); what an instance was armed with is kept per instance, so a later object cannot
+  arm another window. The update wait is bounded at 120 ms (the slowest oscillator at the largest prescaler). `Kick()` is one write of the reload key and is refused, counted and not written,
   before a successful `Arm()`. The RCC reset flags are read and cleared once per boot and mapped to
   `kb::utils::ResetReason`; `DebugFreezeState()` reads the debug unit's IWDG freeze bit (read only; `Unknown` for
   IWDG2 and where a family has no readout). Host tests run the kb-core host fake's contract scenario on both, check

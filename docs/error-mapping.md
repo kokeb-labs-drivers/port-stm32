@@ -35,7 +35,6 @@ For example `0x0401` is `HAL_ERROR` with `HAL_I2C_ERROR_AF` (bit 2) set.
 | `port_code::kRtosObject` | 0xF7 | `Fault` (a kb::rtos mutex or semaphore could not be created) |
 | `port_code::kHalTickStopped` | 0xF8 | `NotReady` (the HAL time base does not advance) |
 | `port_code::kNoClock` | 0xF9 | `NotReady` (a kernel clock reads 0 Hz) |
-| `port_code::kCut` | 0xFF | `Busy` (the PWM channel was cut by a `TimerCut` and not re-armed) |
 | anything else | | `Fault` |
 
 ## Where a peripheral refines it
