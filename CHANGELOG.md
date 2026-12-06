@@ -8,7 +8,7 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
 ### Added
 
 - The interrupt-mask pair of kb-core's atomics: `kb_port_irq_save()` and `kb_port_irq_restore(state)` (`irq.hpp`,
-  `src/irq.cpp`, [docs](docs/interrupt-mask.md)), over the port's PRIMASK seam (save: read PRIMASK, then mask;
+  `src/irq.cpp`, `docs/interrupt-mask.md`), over the port's PRIMASK seam (save: read PRIMASK, then mask;
   restore: write the saved value back, so pairs nest). Defined on every family, no `#if` on the core. Needed on
   Armv6-M and Armv8-M Baseline, where kb-core's read-modify-write helpers mask interrupts; the G4, H7, F4 and L4
   cores never call it. It depends on a kb-core release that contains ADR-0039 (not yet tagged): the pinned copy

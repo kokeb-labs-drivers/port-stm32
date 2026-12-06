@@ -17,6 +17,7 @@ nav:
       - Clock, delay and log: peripherals/time-log.md
       - Interrupts: peripherals/interrupts.md
   - DMA: dma.md
+  - Interrupt mask: interrupt-mask.md
   - Bench verification:
       - Overview: assurance/bench/README.md
       - "Procedure: STM32H7": assurance/bench/procedure-stm32h7.md
