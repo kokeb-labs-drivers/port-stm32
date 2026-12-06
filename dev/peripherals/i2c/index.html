@@ -392,6 +392,25 @@
   
   
   
+    <li class="md-tabs__item">
+      <a href="../../interrupt-mask/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Interrupt mask
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
     
     
       <li class="md-tabs__item">
@@ -1194,6 +1213,33 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../../interrupt-mask/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interrupt mask
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
       
@@ -1624,7 +1670,7 @@ completion callback, asleep under an RTOS (<a href="../../waits/">How the port w
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>The driver's WriteRead call reaches the I2cController, which takes its lock within the timeout and clears stale transfer state in the peripheral. It starts HAL_I2C_Master_Seq_Transmit_IT without a STOP; the HAL I2C interrupt handler sends START, the address with the write bit and the register bytes to the Device, and its completion callback wakes the task. The controller then starts HAL_I2C_Master_Seq_Receive_IT, which sends a repeated START and the address with the read bit, reads the reply and ends with STOP. Both phases share one timeout on the port's clock; the controller classifies the HAL status and error code, restores the handle after a failure, runs the bus recovery when SDA or SCL stays low, and returns a kb::Status to the driver.</p>
-<p>Drawn from: <a href="../../model/i2c-write-read.seq.yml"><code>docs/model/i2c-write-read.seq.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/74bc2fc40dd06bd3394887e0adde6ced61d35ebb/inc/kb/port/stm32/i2c.hpp"><code>inc/kb/port/stm32/i2c.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/74bc2fc40dd06bd3394887e0adde6ced61d35ebb/src/boundary/i2c.cpp"><code>src/boundary/i2c.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/74bc2fc40dd06bd3394887e0adde6ced61d35ebb/src/completion.cpp"><code>src/completion.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/74bc2fc40dd06bd3394887e0adde6ced61d35ebb/src/i2c.cpp"><code>src/i2c.cpp</code></a>.</p>
+<p>Drawn from: <a href="../../model/i2c-write-read.seq.yml"><code>docs/model/i2c-write-read.seq.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/inc/kb/port/stm32/i2c.hpp"><code>inc/kb/port/stm32/i2c.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/src/boundary/i2c.cpp"><code>src/boundary/i2c.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/src/completion.cpp"><code>src/completion.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/src/i2c.cpp"><code>src/i2c.cpp</code></a>.</p>
 </details>
 <p>The controller owns the instance: a second <code>I2cController</code> on it gets <code>Busy</code> from <code>EnsureReady()</code>.</p>
 <h2 id="pins-and-clock">Pins and clock<a class="headerlink" href="#pins-and-clock" title="Permanent link">&para;</a></h2>

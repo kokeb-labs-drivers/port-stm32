@@ -388,6 +388,25 @@
   
   
   
+    <li class="md-tabs__item">
+      <a href="../interrupt-mask/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Interrupt mask
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
     
     
       <li class="md-tabs__item">
@@ -774,6 +793,33 @@
     
   
     DMA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interrupt-mask/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interrupt mask
   
 
     
@@ -1376,6 +1422,12 @@
 <h2 id="unreleased">[Unreleased]<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
+<li>The interrupt-mask pair of kb-core's atomics: <code>kb_port_irq_save()</code> and <code>kb_port_irq_restore(state)</code> (<code>irq.hpp</code>,
+  <code>src/irq.cpp</code>, <code>docs/interrupt-mask.md</code>), over the port's PRIMASK seam (save: read PRIMASK, then mask;
+  restore: write the saved value back, so pairs nest). Defined on every family, no <code>#if</code> on the core. Needed on
+  Armv6-M and Armv8-M Baseline, where kb-core's read-modify-write helpers mask interrupts; the G4, H7, F4 and L4
+  cores never call it. It depends on a kb-core release that contains ADR-0039 (not yet tagged): the pinned copy
+  predates it, so nothing here calls the pair yet and the host tests call it directly.</li>
 <li>Dual-core STM32H7 (H745, H747, H755, H757) built for the Cortex-M7 core: <code>KB_PORT_STM32_CORE=cm7</code> is required on
   these parts and refused on any other, the port defines <code>CORE_CM7</code> itself, and <code>cm4</code> is refused at configure time
   with a message that its support comes later. The <code>h747_cm7</code> example board (and its DMA bench linker script) and one
