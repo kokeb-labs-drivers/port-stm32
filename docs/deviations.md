@@ -19,6 +19,7 @@ matches no header):
 | `src/boundary/gpio.cpp` | `hal_gpio` and EXTI, `hal_rcc` (the port clocks) |
 | `src/boundary/adc.cpp` | `hal_adc`, its callbacks and interrupt entry |
 | `src/boundary/timer.cpp` | `hal_tim`: the PWM channels and the clock's counter share one table of handles |
+| `src/boundary/iwdg.cpp` | `hal_iwdg` registers (the HAL's start is not used), `hal_rcc` reset flags, the debug unit's freeze bit |
 | `src/boundary/can.cpp` | `hal_fdcan` (G4, H7) or `hal_can` (F4, L4), their callbacks and interrupt entry |
 | `src/boundary/time.cpp` | `hal_cortex` (PRIMASK), the HAL tick, `SystemCoreClock`, DWT |
 | `src/boundary/log.cpp` | ITM stimulus port 0 |

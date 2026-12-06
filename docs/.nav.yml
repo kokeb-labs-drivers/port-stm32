@@ -15,6 +15,7 @@ nav:
       - PWM (TIM): peripherals/pwm.md
       - CAN (FDCAN, bxCAN): peripherals/can.md
       - Clock, delay and log: peripherals/time-log.md
+      - Watchdog (IWDG): peripherals/watchdog.md
       - Interrupts: peripherals/interrupts.md
   - DMA: dma.md
   - Interrupt mask: interrupt-mask.md

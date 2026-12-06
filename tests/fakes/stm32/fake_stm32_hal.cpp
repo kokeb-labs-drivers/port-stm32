@@ -23,6 +23,9 @@ ITM_Type kb_fake_itm{};
 GPIO_TypeDef kb_fake_gpio[11]{};
 volatile uint32_t kb_fake_exti_pr = 0U;
 TIM_TypeDef kb_fake_tim[21]{};
+IWDG_TypeDef kb_fake_iwdg[3]{};
+volatile uint32_t kb_fake_rcc_flags = 0U;
+DBGMCU_TypeDef kb_fake_dbgmcu{};
 ADC_TypeDef kb_fake_adc[6]{};
 I2C_TypeDef kb_fake_i2c[5]{};
 SPI_TypeDef kb_fake_spi[7]{};
@@ -98,6 +101,9 @@ struct State {
   uint32_t adc_channel{0U};
   uint32_t adc_sampling{0U};
   std::array<TIM_Base_InitTypeDef, 21> tim_init{};
+  std::vector<uint32_t> iwdg_keys;
+  uint32_t iwdg_busy_reads{0U};
+  uint32_t iwdg_busy_left{0U};
   uint32_t can_tx_free{3U};
   std::deque<Frame> can_rx;
   std::vector<Frame> can_tx;
@@ -224,6 +230,13 @@ void Reset() {
   S() = State{};
   std::memset(static_cast<void*>(kb_fake_gpio), 0, sizeof(kb_fake_gpio));
   std::memset(static_cast<void*>(kb_fake_tim), 0, sizeof(kb_fake_tim));
+  kb_fake_iwdg[1].PR = 0U;
+  kb_fake_iwdg[1].RLR = 0xFFFU;
+  kb_fake_iwdg[2].PR = 0U;
+  kb_fake_iwdg[2].RLR = 0xFFFU;
+  kb_fake_rcc_flags = 0U;
+  kb_fake_dbgmcu.APB1FZR1 = 0U;
+  kb_fake_dbgmcu.APB1FZ = 0U;
   std::memset(static_cast<void*>(kb_fake_usart), 0, sizeof(kb_fake_usart));
   std::memset(static_cast<void*>(kb_fake_i2c), 0, sizeof(kb_fake_i2c));
   kb_fake_dwt.CTRL = 0U;
@@ -428,6 +441,24 @@ uint32_t CanMode() {
   return S().can_mode;
 }
 
+// --- watchdog, reset flags, debug freeze ---------------------------------------------------------
+void IwdgBusyReads(uint32_t reads) {
+  S().iwdg_busy_reads = reads;
+}
+const std::vector<uint32_t>& IwdgKeys() {
+  return S().iwdg_keys;
+}
+void ResetFlags(uint32_t flags) {
+  kb_fake_rcc_flags = flags;
+}
+void DebugFreezeIwdg(bool frozen) {
+#if defined(KB_FAKE_STM32F4)
+  kb_fake_dbgmcu.APB1FZ = frozen ? DBGMCU_APB1_FZ_DBG_IWDG_STOP : 0U;
+#else
+  kb_fake_dbgmcu.APB1FZR1 = frozen ? DBGMCU_APB1FZR1_DBG_IWDG_STOP : 0U;
+#endif
+}
+
 } // namespace fake
 
 using fake::Injected;
@@ -458,9 +489,34 @@ KbFakeCycles::operator uint32_t() const {
   return static_cast<uint32_t>(S().cycles);
 }
 
+KbFakeIwdgKey& KbFakeIwdgKey::operator=(uint32_t v) {
+  static_cast<void>(Injected("IWDG_KR"));
+  S().iwdg_keys.push_back(v);
+  if (v == 0x5555U) {
+    S().iwdg_busy_left =
+        S().iwdg_busy_reads; // a value written after the unlock crosses clock domains
+  }
+  return *this;
+}
+
+KbFakeIwdgSr::operator uint32_t() const {
+  static_cast<void>(Injected("IWDG_SR"));
+  uint32_t sr = 0U;
+  if (S().iwdg_busy_left > 0U) {
+    --S().iwdg_busy_left;
+    sr = IWDG_SR_PVU | IWDG_SR_RVU;
+  }
+  return sr;
+}
+
 extern "C" {
 
 // --- basics, CMSIS -------------------------------------------------------------------------------
+void kb_fake_rcc_clear_reset_flags(void) {
+  static_cast<void>(Injected("RCC_ClearResetFlags"));
+  kb_fake_rcc_flags = 0U;
+}
+
 uint32_t HAL_GetTick(void) {
   static_cast<void>(Injected("HAL_GetTick"));
   const uint32_t now = S().tick;

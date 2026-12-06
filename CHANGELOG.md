@@ -7,6 +7,17 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
 
 ### Added
 
+- `Watchdog` (`watchdog.hpp`, `src/watchdog.cpp`, `src/boundary/iwdg.cpp`, `docs/peripherals/watchdog.md`): the IWDG
+  as `kb::iface::Watchdog`. `Arm()` picks the smallest prescaler whose 12-bit reload holds the window rounded up,
+  writes the start sequence by registers with an update wait bounded in core cycles (the HAL's start waits on
+  `HAL_GetTick()`), refuses another window (`AlreadyStarted`), a window of 0 or too long (`InvalidArgument`) and an
+  instance already owned (`Busy`). `Kick()` is one write of the reload key and is refused, counted and not written,
+  before a successful `Arm()`. The RCC reset flags are read and cleared once per boot and mapped to
+  `kb::utils::ResetReason`; `DebugFreezeState()` reads the debug unit's IWDG freeze bit (read only; `Unknown` for
+  IWDG2 and where a family has no readout). Host tests run the kb-core host fake's contract scenario on both, check
+  the register sequence, the bounded wait, the reset cause once and each flag. Unverified on a target: the
+  oscillator tolerance and the window's accuracy (a bench measurement), the HAL flag names of H7 and L4 (the host fakes
+  carry the G4 and F4 names).
 - The interrupt-mask pair of kb-core's atomics: `kb_port_irq_save()` and `kb_port_irq_restore(state)` (`irq.hpp`,
   `src/irq.cpp`, `docs/interrupt-mask.md`), over the port's PRIMASK seam (save: read PRIMASK, then mask;
   restore: write the saved value back, so pairs nest). Defined on every family, no `#if` on the core. Needed on
