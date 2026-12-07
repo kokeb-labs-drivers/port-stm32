@@ -208,4 +208,37 @@ kb::Status PwmChannel::Release() noexcept {
   return status;
 }
 
+// --- TimerCut ------------------------------------------------------------------------------------
+
+kb::Status TimerCut::EnsureReady() noexcept {
+  kb::Status status = kb::Status::Ok;
+  if (!ready_) {
+    const bool valid = sdk::TimerExists(config_.timer) && (config_.channel >= 1U) &&
+                       (config_.channel <= kMaxTimerChannel) && PinOk(config_.pin) &&
+                       !config_.idle_high; // an idle-high channel is energised by the low level
+    if (!valid) {
+      status = kb::Status::InvalidArgument;
+    } else if (sdk::State().timers[config_.timer].use != TimerUse::Pwm) {
+      status = kb::Status::NotReady; // no PwmChannel has started the timer
+    } else {
+      ready_ = true;
+    }
+  }
+  return status;
+}
+
+void TimerCut::Cut() const noexcept {
+  if (ready_) {
+    sdk::PwmCut(config_.timer, config_.channel);
+  }
+}
+
+kb::Result<bool> TimerCut::ReadBack() const noexcept {
+  kb::Result<bool> result = kb::Result<bool>::Failure(kb::Status::NotReady, port_code::kNotReady);
+  if (ready_) {
+    result = kb::Result<bool>::Success(!sdk::PinRead(config_.pin)); // true: low, the safe level
+  }
+  return result;
+}
+
 } // namespace kb::port::stm32

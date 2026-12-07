@@ -16,6 +16,7 @@
  * | `MonotonicClock` | `Clock` | time.hpp |
  * | `BusyWait` | `BusyWait` | time.hpp |
  * | `LogSink` | `ItmLogSink`, `UartLogSink` | log.hpp |
+ * | `Watchdog` | `Watchdog` | watchdog.hpp |
  *
  * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 The port-stm32 authors
@@ -41,6 +42,7 @@
 #include "kb/port/stm32/time.hpp"
 #include "kb/port/stm32/uart.hpp"
 #include "kb/port/stm32/version.hpp"
+#include "kb/port/stm32/watchdog.hpp"
 
 namespace kb::port::stm32 {
 
@@ -57,6 +59,7 @@ static_assert(std::is_constructible_v<kb::iface::MonotonicClockRef, const Clock&
 static_assert(std::is_constructible_v<kb::iface::BusyWaitRef, BusyWait&>);
 static_assert(std::is_constructible_v<kb::iface::LogSinkRef, ItmLogSink&>);
 static_assert(std::is_constructible_v<kb::iface::LogSinkRef, UartLogSink&>);
+static_assert(std::is_constructible_v<kb::iface::WatchdogRef, Watchdog&>);
 static_assert(kb::dma::ReportsCapabilities<SpiBus>, "SpiBus reports its DMA capabilities");
 static_assert(kb::dma::ReportsCapabilities<DmaStream>, "DmaStream reports its capabilities");
 

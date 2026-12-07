@@ -13,6 +13,8 @@ resource has its own bounded lock, a `kb::rtos::Mutex` taken with `TryLockFor(ti
 | `CanController` | One for sending, one for receiving | One `Send` or one `Receive` with its wait; `Recover` takes the send lock | `Busy` |
 | `OutputPin`, `InputPin` | None | One register access (BSRR, IDR); `Toggle` masks interrupts for its read-modify-write | |
 | `PwmChannel` | None | Register writes; one object per channel, used from one context; timer ownership changes with interrupts masked | |
+| `TimerCut` | None | `Cut()` is two register writes and one atomic store, safe from any context and from an interrupt handler; `ReadBack()` and `EnsureReady()` are for tasks | |
+| `Watchdog` | None | `Kick()` is one register write and one atomic read, safe from any context; `Arm()` and `EnsureReady()` change state through atomics and interrupt-masked sections | |
 | `Clock`, `BusyWait`, log sinks | None | `Clock::Now` is lock-free and interrupt-safe; `UartLogSink` uses the `Uart`'s writer lock | |
 
 Rules:

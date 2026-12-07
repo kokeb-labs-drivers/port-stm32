@@ -25,5 +25,6 @@ internal:
 # Files of src/boundary/ whose stem is not a public header.
 boundary_extra:
   state: the one instance of the port's shared state (state.hpp); includes no HAL header
+  iwdg: the independent watchdog's registers, the RCC reset flags and the debug freeze bit; serves watchdog.hpp (the HAL component is IWDG)
   timer: the TIM handles, one table shared by the PWM channels (pwm.hpp) and the clock's counter (time.hpp)
   vectors: the interrupt vectors of the device, built as an object library (KB_PORT_STM32_VECTORS); calls irq.hpp

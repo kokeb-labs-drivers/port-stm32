@@ -23,6 +23,9 @@ boundary_files:
   - path: src/boundary/i2c.cpp
     sdk: stm32cube-hal
     status: present
+  - path: src/boundary/iwdg.cpp
+    sdk: stm32cube-hal
+    status: present
   - path: src/boundary/log.cpp
     sdk: stm32cube-hal
     status: present

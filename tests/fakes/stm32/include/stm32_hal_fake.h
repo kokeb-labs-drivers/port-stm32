@@ -256,6 +256,7 @@ extern "C" {
 typedef struct {
   volatile uint32_t SR;
   volatile uint32_t DIER;
+  volatile uint32_t EGR;
   struct KbFakeCounter CNT;
   volatile uint32_t PSC;
   volatile uint32_t ARR;
@@ -316,6 +317,7 @@ typedef struct {
 #define TIM_CHANNEL_3 0x00000008U
 #define TIM_CHANNEL_4 0x0000000CU
 #define TIM_EVENTSOURCE_UPDATE 0x00000001U
+#define TIM_EGR_UG 0x00000001U
 #define TIM_FLAG_UPDATE 0x00000001U
 #define TIM_IT_UPDATE 0x00000001U
 HAL_StatusTypeDef HAL_TIM_PWM_Init(TIM_HandleTypeDef* h);
@@ -338,6 +340,62 @@ HAL_StatusTypeDef HAL_TIM_GenerateEvent(TIM_HandleTypeDef* h, uint32_t source);
 #define __HAL_TIM_GET_FLAG(h, f) ((((h)->Instance->SR) & (f)) == (f))
 #define __HAL_TIM_CLEAR_FLAG(h, f) ((h)->Instance->SR = ~(f) & (h)->Instance->SR)
 #define __HAL_TIM_ENABLE_IT(h, it) ((h)->Instance->DIER |= (it))
+
+/* --- independent watchdog, reset flags, debug freeze
+ * ----------------------------------------------- The key register records each write
+ * (fake::IwdgKeys); the status register reads busy for the number of reads fake::IwdgBusyReads
+ * sets, as the real one does while a value crosses into the low-speed clock domain. F4 has IWDG
+ * only; the G4-like variant also has IWDG2.
+ */
+#ifdef __cplusplus
+}
+struct KbFakeIwdgKey {
+  KbFakeIwdgKey& operator=(uint32_t v);
+};
+struct KbFakeIwdgSr {
+  operator uint32_t() const;
+};
+extern "C" {
+#endif
+typedef struct {
+  struct KbFakeIwdgKey KR;
+  volatile uint32_t PR;
+  volatile uint32_t RLR;
+  struct KbFakeIwdgSr SR;
+} IWDG_TypeDef;
+extern IWDG_TypeDef kb_fake_iwdg[3];
+#define IWDG (&kb_fake_iwdg[1])
+#if !defined(KB_FAKE_STM32F4)
+#define IWDG2 (&kb_fake_iwdg[2])
+#endif
+#define IWDG_SR_PVU 0x00000001U
+#define IWDG_SR_RVU 0x00000002U
+
+extern volatile uint32_t kb_fake_rcc_flags;
+void kb_fake_rcc_clear_reset_flags(void);
+#define RCC_FLAG_PINRST 0x01U
+#define RCC_FLAG_BORRST 0x02U
+#define RCC_FLAG_SFTRST 0x04U
+#define RCC_FLAG_IWDGRST 0x08U
+#define RCC_FLAG_WWDGRST 0x10U
+#define RCC_FLAG_LPWRRST 0x20U
+#if defined(KB_FAKE_STM32F4)
+#define RCC_FLAG_PORRST 0x40U
+#endif
+#define __HAL_RCC_GET_FLAG(flag) ((kb_fake_rcc_flags & (flag)) != 0U)
+#define __HAL_RCC_CLEAR_RESET_FLAGS() kb_fake_rcc_clear_reset_flags()
+
+typedef struct {
+  volatile uint32_t APB1FZR1; /* G4-like */
+  volatile uint32_t APB1FZ;   /* F4-like */
+} DBGMCU_TypeDef;
+extern DBGMCU_TypeDef kb_fake_dbgmcu;
+#define DBGMCU (&kb_fake_dbgmcu)
+#if defined(KB_FAKE_STM32F4)
+#define DBGMCU_APB1_FZ_DBG_IWDG_STOP 0x00001000U
+#else
+#define DBGMCU_APB1FZR1_DBG_IWDG_STOP 0x00001000U
+#endif
 
 /* --- ADC ----------------------------------------------------------------------------------------
  */

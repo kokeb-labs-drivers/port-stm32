@@ -23,8 +23,10 @@ H7, F4 and L4** families. Drivers written against the kb contracts run on an STM
 | `AdcChannel` | `AdcChannel` | `hal_adc`, single conversion ended by its interrupt, calibration on G4, H7, L4 |
 | `kb::dma::Stream` producer | `AdcDmaStream` | timer-triggered scan by circular DMA, overrun counted, one-shot fallback reported ([DMA](docs/dma.md)) |
 | `PwmOutput` | `PwmChannel` | `hal_tim`, PWM mode 1 |
+| `kb::runtime::StopLine` | `TimerCut` | a PWM channel forced low by two register writes (compare 0, update event) from any context, pad read-back |
 | `CanBus` | `CanController` | `hal_fdcan` (G4, H7, classic frames) or `hal_can` (F4, L4), receive interrupt into a ring, bus-off recovery |
 | `MonotonicClock`, `BusyWait`, `LogSink` | `Clock`, `BusyWait`, `ItmLogSink` / `UartLogSink` | TIM2/TIM5 at 1 MHz extended to 64 bits, DWT cycle counter, ITM or a `Uart` |
+| `Watchdog` | `Watchdog` | IWDG by registers: smallest prescaler for the window, kick refused before the arm, reset cause read once, debug-freeze readout |
 
 Every type is `static_assert`ed against its concepts and its `*Ref`. Every wait is bounded by a timeout of at most
 2 s, measured on the port's own clock and ended by an interrupt (asleep under FreeRTOS; [How the port waits](docs/waits.md));
@@ -84,6 +86,7 @@ cmake --build build-g4                                    # firmware against the
 | `spi.hpp` | `spi.cpp` | `spi.cpp` |
 | `time.hpp` | `time.cpp` | `time.cpp` (tick, core clock, DWT, PRIMASK) and `timer.cpp` (the clock's counter) |
 | `uart.hpp` | `uart.cpp` | `uart.cpp` |
+| `watchdog.hpp` | `watchdog.cpp` | `iwdg.cpp` (the IWDG registers, the RCC reset flags, the debug freeze bit) |
 
 `tools/check_layout.py` (run by `tools/preflight.sh` and `ctest`) fails when a header has no source of its name or a
 file matches no header, so a combined file cannot come back.

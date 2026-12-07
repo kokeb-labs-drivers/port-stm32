@@ -13,7 +13,8 @@
  * | --- | --- |
  * | `Ok` | Done |
  * | `InvalidArgument` | Frequency 0, above timer clock / 2, or below what the prescaler reaches;
- * bad timer, channel or pin | | `NotReady` | EnsureReady() has not succeeded |
+ * bad timer, channel or pin |
+ * | `NotReady` | EnsureReady() has not succeeded |
  *
  * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 The port-stm32 authors
@@ -106,6 +107,68 @@ private:
 };
 
 static_assert(kb::iface::PwmOutput<PwmChannel>, "PwmChannel satisfies kb::iface::PwmOutput");
+
+/** @brief The channel a TimerCut forces low: the channel of a running PwmChannel. */
+struct TimerCutConfig {
+  uint8_t timer{3U};   ///< The timer of the PwmChannel.
+  uint8_t channel{1U}; ///< Its channel, 1 to 4.
+  PinId pin{};         ///< Its pin, read back by ReadBack().
+  /// The channel's `PwmConfig::idle_high`. True is refused: low is the level that energises such
+  /// a channel's load, so a cut to low would not be safe.
+  bool idle_high{false};
+};
+
+/**
+ * @brief A register-only cut of one PWM channel's output: a `kb::runtime::StopLine` (kb-core's
+ * `kb/runtime/stop_line.hpp`: `kRegisterLevel`, `Cut()`, `ReadBack()`), so it can be a line of
+ * `kb::runtime::CutAll()` and stage 1 of a safe stop.
+ *
+ * `Cut()` writes the channel's compare register to 0 and then an update event: two writes, no
+ * read-modify-write, no HAL call, no lock, no wait, so it runs from any context and from an
+ * interrupt handler. In PWM mode 1 a compare of 0 holds the output low at once. The safe level is
+ * low; a driver that is enabled by a low level is a bus or GPIO line of its own.
+ *
+ * Not latched: the channel keeps its compare preload (HAL_TIM_PWM_ConfigChannel enables it), so a
+ * `PwmChannel::SetDuty()` or `Enable()` that runs after `Cut()` writes the preload and the duty
+ * returns at the next update event, within one period. Whoever owns the safe stop (the authority
+ * and its latch in kb-core's runtime) must not issue `SetDuty()`/`Enable()` on a cut channel
+ * until it re-enables it on purpose. This port does not stop a racing writer.
+ *
+ * `ReadBack()` reads the pad (IDR) through the HAL, not the register that was written, so a
+ * stuck output shows: true is the safe level. It is for tasks, not for the cut path.
+ *
+ * | Call | Result |
+ * | --- | --- |
+ * | `EnsureReady()` | `Ok`; `InvalidArgument` for a timer, channel or pin the device lacks,
+ * or `idle_high`; `NotReady` while no `PwmChannel` runs on the timer |
+ * | `Cut()` | Nothing before `EnsureReady()` succeeded (`ReadBack()` then says `NotReady`) |
+ * | `ReadBack()` | `Ok(true)` at the safe level; `NotReady` before `EnsureReady()` |
+ */
+class TimerCut {
+public:
+  /** @brief Cut by registers only: usable in stage 1 of a safe stop. */
+  static constexpr bool kRegisterLevel = true;
+
+  /** @brief Keeps `config`. */
+  explicit TimerCut(const TimerCutConfig& config) noexcept : config_(config) {}
+  TimerCut(const TimerCut&) = delete;
+  TimerCut& operator=(const TimerCut&) = delete;
+  TimerCut(TimerCut&&) = delete;
+  TimerCut& operator=(TimerCut&&) = delete;
+  ~TimerCut() = default;
+
+  /** @brief Checks the channel and that a PwmChannel runs on its timer. Idempotent. */
+  [[nodiscard]] kb::Status EnsureReady() noexcept;
+  /** @brief Forces the output low. Any context. `const`: the object is a handle on the timer's
+   * registers, like a reference. */
+  void Cut() const noexcept;
+  /** @brief True (`Ok`) when the pad reads low. */
+  [[nodiscard]] kb::Result<bool> ReadBack() const noexcept;
+
+private:
+  TimerCutConfig config_;
+  bool ready_{false};
+};
 
 } // namespace kb::port::stm32
 

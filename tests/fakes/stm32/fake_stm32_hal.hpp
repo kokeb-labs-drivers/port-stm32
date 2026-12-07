@@ -29,6 +29,8 @@ void Hook(const char* function, void (*fn)(void*), void* context);
  * "CAN" (receive): the interrupt APIs start and return HAL_OK, but no callback runs.
  */
 void Stall(const char* area, bool on);
+/** @brief Calls of every function (and every counted register access) since Reset(). */
+[[nodiscard]] uint32_t TotalCalls();
 /** @brief Calls of `function` since Reset(). */
 [[nodiscard]] uint32_t Calls(const char* function);
 [[nodiscard]] bool ClockEnabled(const char* name);
@@ -92,6 +94,16 @@ void AdcRaw(uint32_t raw);
 [[nodiscard]] uint32_t AdcLastChannel();
 [[nodiscard]] uint32_t AdcLastSampling();
 [[nodiscard]] const TIM_Base_InitTypeDef& TimInit(int timer);
+
+// --- watchdog, reset flags, debug freeze ---------------------------------------------------------
+/** @brief IWDG_SR reads busy (PVU and RVU) for this many reads after an unlocked register write. */
+void IwdgBusyReads(uint32_t reads);
+/** @brief Every value written to IWDG_KR since Reset(), in order. */
+[[nodiscard]] const std::vector<uint32_t>& IwdgKeys();
+/** @brief The reset flags of the RCC (RCC_FLAG_*); the port clears them once it has read them. */
+void ResetFlags(uint32_t flags);
+/** @brief The DBGMCU bit that stops the IWDG while the core is halted. */
+void DebugFreezeIwdg(bool frozen);
 
 // --- CAN ----------------------------------------------------------------------------------------
 struct Frame {

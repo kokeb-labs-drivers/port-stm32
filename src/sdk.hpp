@@ -33,6 +33,7 @@
 #include "kb/port/stm32/spi.hpp"
 #include "kb/port/stm32/time.hpp"
 #include "kb/port/stm32/uart.hpp"
+#include "kb/port/stm32/watchdog.hpp"
 #include "state.hpp"
 
 namespace kb::port::stm32::sdk {
@@ -160,6 +161,13 @@ void UartTxInterrupts(uint8_t instance, bool empty, bool complete) noexcept;
 void PwmSetCompare(uint8_t timer, uint8_t channel, uint32_t compare) noexcept;
 [[nodiscard]] uint32_t PwmStop(uint8_t timer, uint8_t channel) noexcept;
 [[nodiscard]] uint32_t PwmDeInit(uint8_t timer) noexcept;
+/**
+ * @brief Forces the channel's output inactive by registers only: the compare register to 0 (PWM
+ * mode 1 holds the output low), then an update event so the compare takes effect now, not at the
+ * end of the period. Two writes, no read-modify-write, no HAL call, no lock, no wait: safe from
+ * any context and from an interrupt handler. The timer must have been started by a PwmChannel.
+ */
+void PwmCut(uint8_t timer, uint8_t channel) noexcept;
 
 // --- CAN ----------------------------------------------------------------------------------------
 [[nodiscard]] bool CanExists(uint8_t controller) noexcept;
@@ -270,6 +278,22 @@ void SpiDmaFinish(uint8_t instance) noexcept;
 [[nodiscard]] uint32_t AdcStreamStop(uint8_t instance) noexcept;
 /** @brief HAL_ADC_DeInit. */
 [[nodiscard]] uint32_t AdcStreamClose(uint8_t instance) noexcept;
+
+// --- independent watchdog, reset flags ----------------------------------------------------------
+/** @brief True when the device has IWDG instance `instance` (1, and 2 on some dual-core parts). */
+[[nodiscard]] bool IwdgExists(uint8_t instance) noexcept;
+/**
+ * @brief Starts the IWDG and writes `setting`: the enable key, the access key, PR and RLR, a wait
+ * bounded in core cycles (120 ms) for the update flags to clear, then the reload key. On timeout
+ * the IWDG is running with whatever PR and RLR hold, which may or may not be the new values.
+ */
+[[nodiscard]] uint32_t IwdgStart(uint8_t instance, const IwdgSetting& setting) noexcept;
+/** @brief One write of the reload key: atomic, no lock, safe from any context. */
+void IwdgReload(uint8_t instance) noexcept;
+/** @brief The debug-freeze bit of the instance; DebugFreeze::Unknown where there is no readout. */
+[[nodiscard]] DebugFreeze IwdgDebugFreeze(uint8_t instance) noexcept;
+/** @brief The RCC reset flags as `reset_flag` bits; clears them in the RCC (call once). */
+[[nodiscard]] uint32_t ResetFlagsTake() noexcept;
 
 // --- clock, ITM ---------------------------------------------------------------------------------
 [[nodiscard]] bool ClockTimerExists(uint8_t timer) noexcept;

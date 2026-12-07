@@ -61,14 +61,15 @@ add_dependencies(kb_port_stm32_scan kb_port_stm32_g4 kb_port_stm32_f4 kb_port_st
 
 set(_tests test_error.cpp test_i2c.cpp test_spi.cpp test_uart.cpp test_gpio.cpp test_adc.cpp test_pwm.cpp test_can.cpp
     test_time.cpp test_log.cpp test_clock_read.cpp test_completion.cpp test_contracts.cpp test_dma.cpp test_spi_dma.cpp
-    test_adc_stream.cpp test_dma_conformance.cpp test_irq.cpp)
+    test_adc_stream.cpp test_dma_conformance.cpp test_irq.cpp test_watchdog.cpp test_timer_cut.cpp)
 foreach(_v IN ITEMS g4 f4)
   set(_name kb_port_stm32_tests_${_v})
   add_executable(${_name} "${_harness}/kb_test_main.cpp" ${_tests})
   target_compile_options(${_name} PRIVATE ${KB_PORT_STM32_STRICT_FLAGS})
   target_include_directories(${_name} PRIVATE "${_harness}" "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/src")
   target_compile_definitions(${_name} PRIVATE _GLIBCXX_ASSERTIONS=1)
-  target_link_libraries(${_name} PRIVATE kb_port_stm32_${_v} kb_port_stm32_${_v}_dma kb_port_stm32_${_v})
+  target_link_libraries(${_name} PRIVATE kb_port_stm32_${_v} kb_port_stm32_${_v}_dma kb_port_stm32_${_v}
+                        kb::interfaces_host)
   add_test(NAME ${_name} COMMAND ${_name})
 endforeach()
 
@@ -77,7 +78,7 @@ add_test(NAME kb_port_stm32_rtos_config
          COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/test_rtos.cmake")
 
 # Each public header compiles on its own as ISO C++20 with the strict flags.
-set(_headers adc adc_stream can dma error gpio i2c irq log port pwm spi spi_dma time uart version)
+set(_headers adc adc_stream can dma error gpio i2c irq log port pwm spi spi_dma time uart version watchdog)
 set(_checks "")
 foreach(_h IN LISTS _headers)
   set(_check "${CMAKE_CURRENT_BINARY_DIR}/header_checks/${_h}.cpp")

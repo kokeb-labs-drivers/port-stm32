@@ -1,5 +1,6 @@
 // Boundary file (deviations/boundary-files.yml): the timer calls of the STM32 HAL behind sdk.hpp,
-// for the PWM channels (pwm.hpp) and the clock's counter (time.hpp). Both use the TIM handles of
+// for the PWM channels (pwm.hpp, with the register-only cut of a channel) and the clock's counter
+// (time.hpp). Both use the TIM handles of
 // the one table below, so they are one file: a timer is the clock's or PWM's, never both (the
 // platform-free files enforce it). Each function converts its arguments, calls the HAL and returns
 // VendorCode(HAL status, 0). Every decision is in src/pwm.cpp and src/time.cpp.
@@ -304,6 +305,13 @@ void PwmSetCompare(uint8_t timer, uint8_t channel, uint32_t compare) noexcept {
 uint32_t PwmStop(uint8_t timer, uint8_t channel) noexcept {
   const HAL_StatusTypeDef s = HAL_TIM_PWM_Stop(&Timers()[timer], ChannelOf(channel));
   return Code(s, 0U);
+}
+
+void PwmCut(uint8_t timer, uint8_t channel) noexcept {
+  TIM_HandleTypeDef& h = Timers()[timer];
+  __HAL_TIM_SET_COMPARE(&h, ChannelOf(channel),
+                        0U);    // one write of CCRx: PWM mode 1 holds the pin low
+  h.Instance->EGR = TIM_EGR_UG; // one write: the compare is taken now, not at the period's end
 }
 
 uint32_t PwmDeInit(uint8_t timer) noexcept {

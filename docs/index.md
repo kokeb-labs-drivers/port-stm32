@@ -27,6 +27,7 @@ run on an STM32 without a line of HAL code in the driver.
 | TIM (PWM mode 1) | `PwmOutput` | `PwmChannel` | [PWM](peripherals/pwm.md) |
 | FDCAN (G4, H7), bxCAN (F4, L4) | `CanBus` | `CanController` | [CAN](peripherals/can.md) |
 | TIM2/TIM5, DWT, ITM | `MonotonicClock`, `BusyWait`, `LogSink` | `Clock`, `BusyWait`, `ItmLogSink`, `UartLogSink` | [Clock, delay and log](peripherals/time-log.md) |
+| IWDG | `Watchdog` | `Watchdog` | [Watchdog](peripherals/watchdog.md) |
 
 The same at a glance: native where the contract maps onto the HAL module or core peripheral, adapted where the port
 adds its own logic to meet it (the UART's own interrupt handler and receive ring, the SPI clock capped at the
