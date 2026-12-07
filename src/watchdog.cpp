@@ -162,7 +162,7 @@ void Watchdog::Kick() noexcept {
   if (Armed()) {
     sdk::IwdgReload(config_.instance);
   } else {
-    refused_.fetch_add(1U, std::memory_order_relaxed);
+    static_cast<void>(refused_.fetch_add(1U, std::memory_order_relaxed));
   }
 }
 
