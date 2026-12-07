@@ -734,6 +734,8 @@
       
         
       
+        
+      
     
     
     
@@ -1250,6 +1252,18 @@ resource has its own bounded lock, a <code>kb::rtos::Mutex</code> taken with <co
 <td><code>PwmChannel</code></td>
 <td>None</td>
 <td>Register writes; one object per channel, used from one context; timer ownership changes with interrupts masked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>TimerCut</code></td>
+<td>None</td>
+<td><code>Cut()</code> is two register writes and one atomic store, safe from any context and from an interrupt handler; <code>ReadBack()</code> and <code>EnsureReady()</code> are for tasks</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Watchdog</code></td>
+<td>None</td>
+<td><code>Kick()</code> is one register write and one atomic read, safe from any context; <code>Arm()</code> and <code>EnsureReady()</code> change state through atomics and interrupt-masked sections</td>
 <td></td>
 </tr>
 <tr>

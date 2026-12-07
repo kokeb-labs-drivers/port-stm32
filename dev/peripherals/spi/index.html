@@ -736,6 +736,8 @@
       
         
       
+        
+      
     
     
     
@@ -1110,6 +1112,34 @@
     
   
     Clock, delay and log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../watchdog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Watchdog (IWDG)
   
 
     
@@ -1623,7 +1653,7 @@ first.</p>
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>The driver's Transfer call reaches the SpiDevice, which takes the bus lock within its timeout and, when another device used the bus last, initialises the HAL SPI again with its own mode and prescaler. It drives its chip select GPIO low, starts HAL_SPI_TransmitReceive_IT, and the HAL's interrupt handler clocks the bytes to the Device and reads its reply. The task sleeps on the port's Completion until the HAL's completion callback, at most the timeout per chunk, then the SpiDevice raises chip select; a timeout aborts the transfer and the peripheral is initialised again before the next frame. A kb::Status returns to the driver.</p>
-<p>Drawn from: <a href="../../model/spi-transfer.seq.yml"><code>docs/model/spi-transfer.seq.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/inc/kb/port/stm32/spi.hpp"><code>inc/kb/port/stm32/spi.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/src/boundary/spi.cpp"><code>src/boundary/spi.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/src/completion.cpp"><code>src/completion.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/src/spi.cpp"><code>src/spi.cpp</code></a>.</p>
+<p>Drawn from: <a href="../../model/spi-transfer.seq.yml"><code>docs/model/spi-transfer.seq.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/inc/kb/port/stm32/spi.hpp"><code>inc/kb/port/stm32/spi.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/src/boundary/spi.cpp"><code>src/boundary/spi.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/src/completion.cpp"><code>src/completion.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/src/spi.cpp"><code>src/spi.cpp</code></a>.</p>
 </details>
 <p>Chip select is a GPIO, not the peripheral's NSS: any pin can be a chip select, and CS stays low across chunks. Its
 idle level is written before the pin becomes an output.</p>

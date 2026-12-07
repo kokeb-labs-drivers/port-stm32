@@ -736,6 +736,8 @@
       
         
       
+        
+      
     
     
     
@@ -1110,6 +1112,34 @@
     
   
     Clock, delay and log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../watchdog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Watchdog (IWDG)
   
 
     
@@ -1630,7 +1660,7 @@ reception by interrupt into a ring, waits on the port's clock (<a href="../../wa
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>The driver's Send call reaches the CanController, which takes its send lock and adds the frame to a free TX FIFO element (FDCAN) or mailbox (bxCAN) through HAL CAN, sleeping for the transmit-complete interrupt when none is free. The controller sends the frame to the Other node, which acknowledges it. A frame the Other node sends lands in RX FIFO 0, and the HAL CAN receive callback moves every frame into the port's ring of 32 frames at once. The driver's Receive call takes its own receive lock and the oldest frame of the ring, waiting for the receive interrupt when the ring is empty; frames lost to a full FIFO or ring are reported as Overflow by the next Receive.</p>
-<p>Drawn from: <a href="../../model/can-send-receive.seq.yml"><code>docs/model/can-send-receive.seq.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/inc/kb/port/stm32/can.hpp"><code>inc/kb/port/stm32/can.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/src/boundary/can.cpp"><code>src/boundary/can.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/src/can.cpp"><code>src/can.cpp</code></a>.</p>
+<p>Drawn from: <a href="../../model/can-send-receive.seq.yml"><code>docs/model/can-send-receive.seq.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/inc/kb/port/stm32/can.hpp"><code>inc/kb/port/stm32/can.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/src/boundary/can.cpp"><code>src/boundary/can.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/src/can.cpp"><code>src/can.cpp</code></a>.</p>
 </details>
 <p>Modes (<code>CanConfig::mode</code>): <code>Normal</code>, <code>Loopback</code> (internal: frames sent are received, the bus is not driven) and
 <code>ListenOnly</code> (bus monitoring / silent).</p>

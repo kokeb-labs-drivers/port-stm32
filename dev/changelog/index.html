@@ -732,6 +732,8 @@
       
         
       
+        
+      
     
     
     
@@ -1422,6 +1424,26 @@
 <h2 id="unreleased">[Unreleased]<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
+<li><code>TimerCut</code> (<code>pwm.hpp</code>, <code>src/pwm.cpp</code>, <code>src/boundary/timer.cpp</code>): a register-only cut of one PWM channel with the
+  shape of kb-core's <code>kb::runtime::StopLine</code> (<code>kRegisterLevel</code>, <code>Cut()</code>, <code>ReadBack()</code>). <code>Cut()</code> writes the compare
+  register to 0 and then the update event (two writes, no read-modify-write, no HAL call, no lock, no wait), so it
+  runs from any context and from an interrupt handler. Not latched: a <code>SetDuty()</code> after the cut reloads the duty at
+  the next update (the compare is preloaded), so the owner of the safe stop must not issue one; a channel with
+  <code>idle_high</code> is refused. <code>ReadBack()</code> reads the pad. Host tests include a mirror of the <code>StopLine</code> concept
+  (<code>tests/stop_line_concept.hpp</code>), because the pinned kb-core copy does not vendor the runtime part; the pin is not
+  changed here. Not verified on a target: the latency from <code>Cut()</code> to the pin (a scope measurement).</li>
+<li><code>Watchdog</code> (<code>watchdog.hpp</code>, <code>src/watchdog.cpp</code>, <code>src/boundary/iwdg.cpp</code>, <code>docs/peripherals/watchdog.md</code>): the IWDG
+  as <code>kb::iface::Watchdog</code>. <code>Arm()</code> picks the smallest prescaler whose 12-bit reload holds the window rounded up,
+  writes the start sequence by registers with an update wait bounded in core cycles (the HAL's start waits on
+  <code>HAL_GetTick()</code>), refuses another window (<code>AlreadyStarted</code>), a window of 0 or too long (<code>InvalidArgument</code>) and an
+  instance already owned (<code>Busy</code>); what an instance was armed with is kept per instance, so a later object cannot
+  arm another window. The update wait is bounded at 120 ms (the slowest oscillator at the largest prescaler). <code>Kick()</code> is one write of the reload key and is refused, counted and not written,
+  before a successful <code>Arm()</code>. The RCC reset flags are read and cleared once per boot and mapped to
+  <code>kb::utils::ResetReason</code>; <code>DebugFreezeState()</code> reads the debug unit's IWDG freeze bit (read only; <code>Unknown</code> for
+  IWDG2 and where a family has no readout). Host tests run the kb-core host fake's contract scenario on both, check
+  the register sequence, the bounded wait, the reset cause once and each flag. Unverified on a target: the
+  oscillator tolerance and the window's accuracy (a bench measurement), the HAL flag names of H7 and L4 (the host fakes
+  carry the G4 and F4 names).</li>
 <li>The interrupt-mask pair of kb-core's atomics: <code>kb_port_irq_save()</code> and <code>kb_port_irq_restore(state)</code> (<code>irq.hpp</code>,
   <code>src/irq.cpp</code>, <code>docs/interrupt-mask.md</code>), over the port's PRIMASK seam (save: read PRIMASK, then mask;
   restore: write the saved value back, so pairs nest). Defined on every family, no <code>#if</code> on the core. Needed on

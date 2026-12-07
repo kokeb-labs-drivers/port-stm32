@@ -823,6 +823,8 @@
       
         
       
+        
+      
     
     
     
@@ -1358,6 +1360,12 @@ run on an STM32 without a line of HAL code in the driver.</p>
 <td><code>Clock</code>, <code>BusyWait</code>, <code>ItmLogSink</code>, <code>UartLogSink</code></td>
 <td><a href="peripherals/time-log/">Clock, delay and log</a></td>
 </tr>
+<tr>
+<td>IWDG</td>
+<td><code>Watchdog</code></td>
+<td><code>Watchdog</code></td>
+<td><a href="peripherals/watchdog/">Watchdog</a></td>
+</tr>
 </tbody>
 </table>
 <p>The same at a glance: native where the contract maps onto the HAL module or core peripheral, adapted where the port
@@ -1371,7 +1379,7 @@ interrupt ceiling).</p>
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>Rows are the peripherals I2C, SPI, UART, CAN, ADC, PWM, GPIO, Clock and delay, Log and Pulse output; the columns are the base contract of the peripheral and its extra contracts. Native means the contract maps onto the HAL module or core peripheral named in the cell; adapted means the port adds its own logic to meet it, such as its own UART interrupt handler and receive ring, or an SPI clock capped at the interrupt ceiling. Planned marks a contract or form kb-core has not defined yet, and n/a one that kb-core does not have.</p>
-<p>Drawn from: <a href="model/port-contracts.matrix.yml"><code>docs/model/port-contracts.matrix.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/inc/kb/port/stm32/adc.hpp"><code>inc/kb/port/stm32/adc.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/inc/kb/port/stm32/can.hpp"><code>inc/kb/port/stm32/can.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/inc/kb/port/stm32/gpio.hpp"><code>inc/kb/port/stm32/gpio.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/inc/kb/port/stm32/i2c.hpp"><code>inc/kb/port/stm32/i2c.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/inc/kb/port/stm32/log.hpp"><code>inc/kb/port/stm32/log.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/inc/kb/port/stm32/port.hpp"><code>inc/kb/port/stm32/port.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/inc/kb/port/stm32/pwm.hpp"><code>inc/kb/port/stm32/pwm.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/inc/kb/port/stm32/spi.hpp"><code>inc/kb/port/stm32/spi.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/inc/kb/port/stm32/time.hpp"><code>inc/kb/port/stm32/time.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/inc/kb/port/stm32/uart.hpp"><code>inc/kb/port/stm32/uart.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/src/spi.cpp"><code>src/spi.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/dcff1ea668c0eeb961abb420d76cf0ad7fe59f5e/src/uart.cpp"><code>src/uart.cpp</code></a>.</p>
+<p>Drawn from: <a href="model/port-contracts.matrix.yml"><code>docs/model/port-contracts.matrix.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/inc/kb/port/stm32/adc.hpp"><code>inc/kb/port/stm32/adc.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/inc/kb/port/stm32/can.hpp"><code>inc/kb/port/stm32/can.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/inc/kb/port/stm32/gpio.hpp"><code>inc/kb/port/stm32/gpio.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/inc/kb/port/stm32/i2c.hpp"><code>inc/kb/port/stm32/i2c.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/inc/kb/port/stm32/log.hpp"><code>inc/kb/port/stm32/log.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/inc/kb/port/stm32/port.hpp"><code>inc/kb/port/stm32/port.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/inc/kb/port/stm32/pwm.hpp"><code>inc/kb/port/stm32/pwm.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/inc/kb/port/stm32/spi.hpp"><code>inc/kb/port/stm32/spi.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/inc/kb/port/stm32/time.hpp"><code>inc/kb/port/stm32/time.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/inc/kb/port/stm32/uart.hpp"><code>inc/kb/port/stm32/uart.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/src/spi.cpp"><code>src/spi.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/eab90e9e5a13be5f85f229fd0c96a3332a0fe8c4/src/uart.cpp"><code>src/uart.cpp</code></a>.</p>
 </details>
 <p>Every type satisfies its concepts (<code>static_assert</code> beside its definition) and converts to the contract's
 type-erased <code>*Ref</code> (<code>I2cBusRef</code>, <code>SpiDeviceRef</code>, ...), proven at compile time in <code>kb/port/stm32/port.hpp</code> and at

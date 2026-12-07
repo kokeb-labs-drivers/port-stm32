@@ -734,6 +734,8 @@
       
         
       
+        
+      
     
     
     
@@ -1468,6 +1470,14 @@ against the port's real classes through the adapter rigs of <code>tests/dma_mode
 <tr>
 <td><code>test_dma.cpp</code>, <code>test_spi_dma.cpp</code>, <code>test_adc_stream.cpp</code></td>
 <td>The DMA layer: B31 (a flag with nothing in flight cleared, counted, no re-entry), B32 (NVIC priority read back), B33 (conversion count against the frame, one-shot fallback), the SPI order, errors, quarantine and recovery, the ADC stream's supervision, overrun, seqlock and start rules</td>
+</tr>
+<tr>
+<td><code>test_watchdog.cpp</code></td>
+<td>The IWDG <code>Watchdog</code>: the window arithmetic over several oscillator frequencies, the register sequence and the bounded update wait, the kick refused before the arm, one window only, the reset cause read and cleared once and each RCC flag's reason, the debug-freeze readout, and kb-core's host <code>FakeWatchdog</code> scenario run on both</td>
+</tr>
+<tr>
+<td><code>test_timer_cut.cpp</code></td>
+<td><code>TimerCut</code>: the two register writes with no HAL call, the idle-high refusal, the unlatched behaviour, the pad read-back, the <code>StopLine</code> shape (<code>tests/stop_line_concept.hpp</code> mirrors kb-core's concept until the pin vendors the runtime part)</td>
 </tr>
 <tr>
 <td><code>kb_port_stm32_compile_fail_*</code></td>

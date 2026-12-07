@@ -734,6 +734,8 @@
       
         
       
+        
+      
     
     
     
@@ -1486,6 +1488,10 @@ matches no header):</p>
 <tr>
 <td><code>src/boundary/timer.cpp</code></td>
 <td><code>hal_tim</code>: the PWM channels and the clock's counter share one table of handles</td>
+</tr>
+<tr>
+<td><code>src/boundary/iwdg.cpp</code></td>
+<td><code>hal_iwdg</code> registers (the HAL's start is not used), <code>hal_rcc</code> reset flags, the debug unit's freeze bit</td>
 </tr>
 <tr>
 <td><code>src/boundary/can.cpp</code></td>

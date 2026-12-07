@@ -736,6 +736,8 @@
       
         
       
+        
+      
     
     
     
@@ -1004,6 +1006,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cutting-a-channel-by-registers-timercut" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cutting a channel by registers (TimerCut)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pins-and-clock" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1088,6 +1101,34 @@
     
   
     Clock, delay and log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../watchdog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Watchdog (IWDG)
   
 
     
@@ -1470,6 +1511,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cutting-a-channel-by-registers-timercut" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cutting a channel by registers (TimerCut)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pins-and-clock" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1570,6 +1622,39 @@ object on the same channel.</p>
 timer share its prescaler and auto-reload, so they must run at one frequency: a channel at another frequency than
 the timer's other channels is refused (<code>InvalidArgument</code>, port code <code>kConflict</code>), and <code>SetFrequencyHz()</code> on a
 channel whose timer has other channels open is refused the same way.</p>
+<h2 id="cutting-a-channel-by-registers-timercut">Cutting a channel by registers (<code>TimerCut</code>)<a class="headerlink" href="#cutting-a-channel-by-registers-timercut" title="Permanent link">&para;</a></h2>
+<p><code>TimerCut</code> is the register-only cut of one running channel, shaped as kb-core's <code>kb::runtime::StopLine</code>
+(<code>kRegisterLevel</code>, <code>Cut()</code>, <code>ReadBack()</code>), so it can be a line of <code>CutAll()</code>, stage 1 of a safe stop.</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EnsureReady()</code></td>
+<td>Checks the timer, channel, pin and <code>idle_high</code> (refused), and that a <code>PwmChannel</code> runs on the timer (else <code>NotReady</code>)</td>
+</tr>
+<tr>
+<td><code>Cut()</code></td>
+<td>The compare register to 0, then an update event: two writes, no read-modify-write, no HAL call, no lock, no wait. In PWM mode 1 a compare of 0 holds the pin low; the update event makes it take effect now, not at the end of the period. Safe from any context and from an interrupt handler. Before <code>EnsureReady()</code> it does nothing</td>
+</tr>
+<tr>
+<td><code>ReadBack()</code></td>
+<td>Reads the pad (IDR) through the HAL, so a stuck or shorted output shows: <code>Ok(true)</code> is the safe (low) level. For tasks, not for the cut path</td>
+</tr>
+</tbody>
+</table>
+<p>The cut is not latched. The channel's compare is preloaded (the HAL turns that on), so a <code>SetDuty()</code> or <code>Enable()</code>
+that runs after <code>Cut()</code> writes the preload and the duty comes back at the next update event, within one period. The
+owner of the safe stop (the authority and its latch in kb-core's runtime) must not call them on a cut channel until
+it re-enables it on purpose; this port does not stop a racing writer. A channel with <code>idle_high</code> is refused by
+<code>EnsureReady()</code> (<code>InvalidArgument</code>): low would energise its load. The update event restarts the counter, so the other
+channels of the timer lose their phase: acceptable when stopping. The safe level is low; a load that a high level
+de-energises needs a line of its own. The latency from a call to the pin is a scope measurement (a bench
+measurement), not a claim of this page.</p>
 <h2 id="pins-and-clock">Pins and clock<a class="headerlink" href="#pins-and-clock" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
