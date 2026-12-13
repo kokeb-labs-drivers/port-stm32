@@ -1384,7 +1384,7 @@
 
 <h1 id="how-the-port-depends-on-kb-core">How the port depends on kb-core<a class="headerlink" href="#how-the-port-depends-on-kb-core" title="Permanent link">&para;</a></h1>
 <h2 id="today-a-hash-locked-copy-of-kb-core-main">Today: a hash-locked copy of kb-core <code>main</code><a class="headerlink" href="#today-a-hash-locked-copy-of-kb-core-main" title="Permanent link">&para;</a></h2>
-<p>kb-core (<code>kokeb-labs/kb-core</code>) is private and has no release tag yet, so this repository's CI cannot fetch it and
+<p>kb-core (<code>kokeb-labs-platform/kb-core</code>) is private and has no release tag yet, so this repository's CI cannot fetch it and
 cannot pin a release. Until both change, the port carries an unchanged copy of the kb-core files it builds against
 in <code>third_party/kb-core</code> (see <a href="../soup/">SOUP and kb-core</a>):</p>
 <ul>
@@ -1403,11 +1403,11 @@ firmware builds of every family.</p>
    branch commit. kb-core's own MISRA and test evidence belongs to its releases, so the port's SOUP record points
    at that release's evidence.</li>
 <li><strong>CI access without a copy.</strong> One of: kb-core becomes public before this port does (a public port cannot build
-   against a private dependency anyway), or a read-only deploy key or fine-grained token for <code>kokeb-labs/kb-core</code>
+   against a private dependency anyway), or a read-only deploy key or fine-grained token for <code>kokeb-labs-platform/kb-core</code>
    held as an organisation secret and used only by the checkout step of the shared workflows.</li>
 <li><strong>Consumption.</strong> <code>find_package(kb CONFIG REQUIRED COMPONENTS interfaces rtos utils)</code> stays the primary path
    (already supported by <code>cmake/kb_port_stm32_kb_core.cmake</code>). The fallback becomes
-   <code>FetchContent_Declare(kb GIT_REPOSITORY https://github.com/kokeb-labs/kb-core GIT_TAG &lt;tag commit&gt;)</code> with the
+   <code>FetchContent_Declare(kb GIT_REPOSITORY https://github.com/kokeb-labs-platform/kb-core GIT_TAG &lt;tag commit&gt;)</code> with the
    same post-fetch <code>git rev-parse HEAD</code> check the HAL fetch already does (<code>cmake/kb_port_stm32_hal.cmake</code>).</li>
 <li><strong>Records.</strong> kb-core in <code>docs/soup.md</code> as a pinned internal dependency with its release, and a compatibility row
    (port version x kb-core version) as kb-core's design foresees. A scheduled job builds the port against kb-core
