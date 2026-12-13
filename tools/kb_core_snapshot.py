@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DEST = ROOT / "third_party" / "kb-core"
 LOCK = ROOT / "third_party" / "kb-core.lock"
-REPO = "https://github.com/kokeb-labs/kb-core"
+REPO = "https://github.com/kokeb-labs-platform/kb-core"
 # The branch the copied commit must be on: the port never builds against an unmerged kb-core state.
 BRANCH = "main"
 # What the port builds against: the paths kb-core's own layout tool names for a consumer copy

@@ -42,7 +42,7 @@ headers reach the port as system headers. Known anomalies the port handles:
 
 ## kb-core
 
-kb-core (`kokeb-labs/kb-core`) is private and not yet tagged, so this repository's CI cannot fetch it. The port
+kb-core (`kokeb-labs-platform/kb-core`) is private and not yet tagged, so this repository's CI cannot fetch it. The port
 therefore carries an **unchanged copy** of the kb-core files it builds against in `third_party/kb-core`, at a commit
 of kb-core's `main` recorded in `third_party/kb-core.lock` with the SHA-256 of every file:
 
