@@ -69,6 +69,8 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
 
 ### Changed
 
+- kb-core now lives in `kokeb-labs-platform`: `tools/kb_core_snapshot.py` and the docs name that address. The lock
+  keeps the old one until the next `--update`; GitHub redirects it.
 - kb-core moves to its republished main with the `kb::dma` part; `tools/kb_core_snapshot.py` copies the paths
   kb-core's `tools/layout/layout.py vendor` names instead of a list of its own.
 - Port codes 0xFA to 0xFE (DMA error, quarantined, placement, frame too large, priority read-back); `MapHalStatus`
