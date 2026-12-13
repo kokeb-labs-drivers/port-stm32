@@ -4,7 +4,7 @@
  * time stamp in one (adc_stream.hpp). Single-core: interrupts are masked (PRIMASK saved and
  * restored) for the two word accesses, which makes them atomic against every interrupt. Weak, so a
  * toolchain libatomic or the application's own definition wins. SPDX-License-Identifier: MIT
- * Copyright (c) 2026 The port-stm32 authors */
+ * Copyright (c) 2026 Kokeb Labs */
 #if defined(__arm__) || defined(__thumb__)
 /* The fixed-width types of the Arm EABI, spelled out: this file includes no header. */
 typedef unsigned int KbU32;

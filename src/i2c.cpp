@@ -2,7 +2,7 @@
 // interrupt-driven transfers and their bounded waits, failure classification, the handle restore
 // after a failure and the bit-banged bus recovery. Platform-free; every HAL call goes through
 // sdk.hpp (src/boundary/i2c.cpp, src/boundary/gpio.cpp). SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <cstddef>
 #include <cstdint>
 #include <span>

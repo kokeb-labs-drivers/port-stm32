@@ -24,7 +24,7 @@
  * release order; the task reads `done` with acquire order, then the code.
  *
  * SPDX-License-Identifier: MIT
- * Copyright (c) 2026 The port-stm32 authors
+ * Copyright (c) 2026 Kokeb Labs
  */
 #ifndef KB_PORT_STM32_COMPLETION_HPP
 #define KB_PORT_STM32_COMPLETION_HPP

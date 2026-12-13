@@ -1,6 +1,6 @@
 // SpiBus and SpiDevice over the fake HAL SPI: the prescaler, chip select around frames, per-device
 // mode and clock, chunks, timeouts with abort and re-initialisation, and every refusal. Test code.
-// SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include <vector>
 
 #include "support.hpp"

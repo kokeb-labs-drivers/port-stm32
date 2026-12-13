@@ -2,7 +2,7 @@
 // CAN in loopback, UART), then an idle loop: bare metal (kb::rtos's none backend) by default, or one FreeRTOS task with EXAMPLE_RTOS=FREERTOS
 // (src/freertos_start.c). The HAL runs on the reset clock (HSI or MSI). Example code.
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <array>
 #include <cstdint>
 #include <span>

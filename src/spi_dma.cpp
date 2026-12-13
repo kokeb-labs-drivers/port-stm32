@@ -6,7 +6,7 @@
 // Platform-free; the SPI registers are behind sdk.hpp (src/boundary/spi_dma.cpp), the streams in
 // src/dma.cpp.
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>

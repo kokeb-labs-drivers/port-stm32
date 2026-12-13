@@ -3,7 +3,7 @@
 // staging limit, the full SCK, a timeout, an SPI overrun, stream errors, a quarantine and its
 // recovery, the start-time checks (priorities, placement, MPU), capabilities and limits. Test code.
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <array>
 #include <cstddef>
 #include <cstdint>

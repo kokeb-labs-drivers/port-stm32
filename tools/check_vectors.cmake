@@ -5,7 +5,7 @@
 #   cmake -DNM=<arm-none-eabi-nm> -DELF=<firmware.elf> -DVECTORS=<vector object> -DLIBRARY=<libkb_port_stm32.a>
 #         -P tools/check_vectors.cmake
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The port-stm32 authors
+# Copyright (c) 2026 Kokeb Labs
 foreach(_v NM ELF VECTORS LIBRARY)
   if(NOT DEFINED ${_v})
     message(FATAL_ERROR "[check_vectors] -D${_v}= is required")

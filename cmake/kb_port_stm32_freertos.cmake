@@ -7,7 +7,7 @@
 # Sets KB_RTOS=FREERTOS and KB_FREERTOS_INCLUDE_DIRS for kb-core. FETCHCONTENT_SOURCE_DIR_KB_FREERTOS may point at a
 # local clone of the same commit; its commit is checked too.
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The port-stm32 authors
+# Copyright (c) 2026 Kokeb Labs
 include_guard(GLOBAL)
 include(FetchContent)
 

@@ -26,7 +26,7 @@
  * `Mode()`, `Capabilities()`, `Health()` and on every frame (`Fallback()`).
  *
  * SPDX-License-Identifier: MIT
- * Copyright (c) 2026 The port-stm32 authors
+ * Copyright (c) 2026 Kokeb Labs
  */
 #ifndef KB_PORT_STM32_ADC_STREAM_HPP
 #define KB_PORT_STM32_ADC_STREAM_HPP

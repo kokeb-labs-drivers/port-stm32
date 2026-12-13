@@ -5,7 +5,7 @@
 // start-time region check. Platform-free; every register access goes through sdk.hpp
 // (src/boundary/dma.cpp).
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <array>
 #include <cstddef>
 #include <cstdint>

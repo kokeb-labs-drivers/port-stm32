@@ -1,6 +1,6 @@
 // Boundary file (deviations/boundary-files.yml): error.hpp names the HAL's HAL_StatusTypeDef
 // values; a change in the HAL stops the build here. SPDX-License-Identifier: MIT Copyright (c) 2026
-// The port-stm32 authors
+// Kokeb Labs
 #include <cstdint>
 
 #include "kb/port/stm32/error.hpp"

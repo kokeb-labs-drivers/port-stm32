@@ -1,6 +1,6 @@
 // Boundary file (deviations/boundary-files.yml): the ITM stimulus port 0 of CMSIS behind sdk.hpp,
 // for the ItmLogSink (log.hpp). Every decision is in the platform-free src/log.cpp.
-// SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include <bit>
 #include <cstdint>
 

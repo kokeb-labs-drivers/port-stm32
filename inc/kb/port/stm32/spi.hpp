@@ -34,7 +34,7 @@
  * (Detail: 0xFA and the flags), or a quarantined DMA path (0xFB) |
  *
  * SPDX-License-Identifier: MIT
- * Copyright (c) 2026 The port-stm32 authors
+ * Copyright (c) 2026 Kokeb Labs
  */
 #ifndef KB_PORT_STM32_SPI_HPP
 #define KB_PORT_STM32_SPI_HPP

@@ -3,7 +3,7 @@
 // count against the frame (B33: one-shot fallback, reported), the overrun counted, the drain as the
 // only reader of the flags (an error flag with no frame: B31), the stall supervision with signed
 // time and its restart, the fallback after failed restarts, the seqlock publication, the bounded
-// pass. Test code. SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// pass. Test code. SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include <array>
 #include <cstddef>
 #include <cstdint>

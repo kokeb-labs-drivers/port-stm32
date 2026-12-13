@@ -11,7 +11,7 @@
  * by its interrupt, through the Completion the owner gave at open (completion.hpp).
  *
  * SPDX-License-Identifier: MIT
- * Copyright (c) 2026 The port-stm32 authors
+ * Copyright (c) 2026 Kokeb Labs
  */
 #ifndef KB_PORT_STM32_SRC_SDK_HPP
 #define KB_PORT_STM32_SRC_SDK_HPP

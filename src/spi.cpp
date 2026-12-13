@@ -4,7 +4,7 @@
 // its minimum size (src/spi_dma.cpp), its capabilities and its recovery.
 // Platform-free; every HAL call goes through sdk.hpp (src/boundary/spi.cpp).
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>

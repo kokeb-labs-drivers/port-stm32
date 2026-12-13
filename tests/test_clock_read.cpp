@@ -2,7 +2,7 @@
 // the 32-bit timer and its wrap interrupt, over every interleaving of the five reads with the
 // counter's ticks and the interrupt, near the wrap; and the sequence that made the earlier rule
 // step forward by 2^32 us and back. Test code. SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <array>
 #include <cstdint>
 

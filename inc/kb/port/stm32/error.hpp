@@ -25,7 +25,7 @@
  * holds the most recent call on the object by any task (docs/thread-safety.md).
  *
  * SPDX-License-Identifier: MIT
- * Copyright (c) 2026 The port-stm32 authors
+ * Copyright (c) 2026 Kokeb Labs
  */
 #ifndef KB_PORT_STM32_ERROR_HPP
 #define KB_PORT_STM32_ERROR_HPP

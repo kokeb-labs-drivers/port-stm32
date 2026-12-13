@@ -1,5 +1,5 @@
 // PwmChannel over the fake HAL timers (the period, the compare, the idle level), with every
-// refusal. Test code. SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// refusal. Test code. SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include "support.hpp"
 
 namespace {

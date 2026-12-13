@@ -9,7 +9,7 @@
 # FetchContent takes each repository at the commit below (never a branch): FETCHCONTENT_SOURCE_DIR_<NAME> may point
 # at a local clone of the same commit (offline builds); the commit of such a folder is checked too.
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The port-stm32 authors
+# Copyright (c) 2026 Kokeb Labs
 include_guard(GLOBAL)
 include(FetchContent)
 

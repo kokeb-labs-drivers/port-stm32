@@ -3,7 +3,7 @@
 #                                                    none or an empty value; any spelling kb-core accepts
 #   kb_port_stm32_freertos_min_priority(<FreeRTOSConfig.h> <out>)  configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY of it
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The port-stm32 authors
+# Copyright (c) 2026 Kokeb Labs
 include_guard(GLOBAL)
 
 function(kb_port_stm32_rtos_blocks rtos out)

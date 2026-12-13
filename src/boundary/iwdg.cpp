@@ -2,7 +2,7 @@
 // reset flags and the debug unit's freeze bit, behind sdk.hpp. The HAL's own IWDG start waits on
 // HAL_GetTick(), which the port never relies on, so the start is the register sequence of the
 // reference manual with a wait bounded in core cycles. Every decision is in src/watchdog.cpp.
-// SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include <cstdint>
 
 #include "kb/port/stm32/error.hpp"

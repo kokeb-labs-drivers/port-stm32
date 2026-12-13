@@ -4,7 +4,7 @@
 // the confirmed stop and the quarantine, the recovery, the dispatch of the vectors, the cache hooks
 // and the start-time region check. Test code.
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <array>
 #include <cstddef>
 #include <cstdint>

@@ -28,7 +28,7 @@
  * | `NotReady` | EnsureReady() has not succeeded, or the CAN kernel clock reads 0 |
  *
  * SPDX-License-Identifier: MIT
- * Copyright (c) 2026 The port-stm32 authors
+ * Copyright (c) 2026 Kokeb Labs
  */
 #ifndef KB_PORT_STM32_CAN_HPP
 #define KB_PORT_STM32_CAN_HPP

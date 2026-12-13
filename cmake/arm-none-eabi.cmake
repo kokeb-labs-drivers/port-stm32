@@ -3,7 +3,7 @@
 # cmake_matrix), so a local build is the CI build; the example project adds the link options itself.
 #   cmake -S examples/stm32 -B build -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake -DKB_ARM_CORE=cortex-m7f ...
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The port-stm32 authors
+# Copyright (c) 2026 Kokeb Labs
 set(CMAKE_SYSTEM_NAME Generic)
 set(CMAKE_SYSTEM_PROCESSOR arm)
 set(CMAKE_C_COMPILER arm-none-eabi-gcc)

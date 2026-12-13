@@ -3,7 +3,7 @@
  * @brief The version of the STM32 port (CMakeLists.txt carries the same).
  *
  * SPDX-License-Identifier: MIT
- * Copyright (c) 2026 The port-stm32 authors
+ * Copyright (c) 2026 Kokeb Labs
  */
 #ifndef KB_PORT_STM32_VERSION_HPP
 #define KB_PORT_STM32_VERSION_HPP

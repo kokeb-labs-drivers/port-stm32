@@ -25,7 +25,7 @@
  * SystemCoreClock; long waits are split so the 32-bit counter never wraps within one step.
  *
  * SPDX-License-Identifier: MIT
- * Copyright (c) 2026 The port-stm32 authors
+ * Copyright (c) 2026 Kokeb Labs
  */
 #ifndef KB_PORT_STM32_TIME_HPP
 #define KB_PORT_STM32_TIME_HPP

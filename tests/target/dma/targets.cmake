@@ -3,7 +3,7 @@
 # uses its own linker script with the AXI and D2 DMA sections (h7_dma.ld; h747_cm7_dma.ld on the STM32H747 Cortex-M7). Included from examples/stm32/CMakeLists.txt,
 # which defines _root, _board and the startup file.
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The port-stm32 authors
+# Copyright (c) 2026 Kokeb Labs
 if(EXAMPLE_RTOS STREQUAL "NONE")
   set(_bench "${_root}/tests/target/dma")
   add_executable(dma_bench "${_bench}/dma_bench.cpp" "${_bench}/atomic64.c" "${KB_PORT_STM32_STARTUP}")

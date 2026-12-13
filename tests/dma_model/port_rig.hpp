@@ -4,7 +4,7 @@
 // against the host model (dma_model.cpp). Port() forwards each call to the port's DmaTransfer of
 // the last-started direction, translating only the result types into the suite's (PortPoll,
 // PortStats). Test code, outside the MISRA claim. SPDX-License-Identifier: MIT Copyright (c) 2026
-// The port-stm32 authors
+// Kokeb Labs
 #ifndef KB_PORT_STM32_TESTS_PORT_RIG_HPP
 #define KB_PORT_STM32_TESTS_PORT_RIG_HPP
 
