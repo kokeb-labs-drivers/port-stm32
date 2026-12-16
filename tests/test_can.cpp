@@ -1,6 +1,6 @@
 // CanController over the fake HAL CAN (FDCAN on the G4 variant, bxCAN on the F4 variant): bit
 // timing, frames both ways, bounded waits, bus-off and recovery, and every refusal. Test code.
-// SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include "support.hpp"
 
 namespace {

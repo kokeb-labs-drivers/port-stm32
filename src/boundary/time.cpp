@@ -1,7 +1,7 @@
 // Boundary file (deviations/boundary-files.yml): the HAL tick, the core clock, the DWT cycle
 // counter and the PRIMASK of the STM32 HAL and CMSIS behind sdk.hpp. The 64-bit clock's timer is in
 // timer.cpp; every decision is in the platform-free src/time.cpp.
-// SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include <cstdint>
 
 #include "sdk.hpp"

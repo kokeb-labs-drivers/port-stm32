@@ -1,6 +1,6 @@
 // The HAL status mapping (error.hpp), the vendor code, the last-error record and the pin naming.
 // Test code. SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include "support.hpp"
 
 namespace h = kb::port::stm32::hal;

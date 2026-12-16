@@ -4,7 +4,7 @@
 #   cmake -S examples/stm32 -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake -DEXAMPLE_BOARD=g4
 #   (h7 and h747_cm7 also need -DKB_ARM_CORE=cortex-m7f; -DEXAMPLE_RTOS=FREERTOS runs it as a task under FreeRTOS)
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The port-stm32 authors
+# Copyright (c) 2026 Kokeb Labs
 cmake_minimum_required(VERSION 3.25)
 project(kb_port_stm32_examples C CXX ASM)
 set(CMAKE_CXX_STANDARD 20)

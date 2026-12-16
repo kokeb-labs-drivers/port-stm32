@@ -1,6 +1,6 @@
 // The log sinks (ITM, Uart) and the line format.
 // Test code. SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <bit>
 #include <string>
 #include <string_view>

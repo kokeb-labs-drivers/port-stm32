@@ -6,7 +6,7 @@
 // Three cases also run with a defect in the boundary to show that they see through the port (clean,
 // invalidate, EN wait). docs/dma.md records the result of each case. Test code.
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <cstdio>
 
 #include "dma_model.hpp"

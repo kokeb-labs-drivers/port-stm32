@@ -1,7 +1,7 @@
 // Compile-fail test: a stream on an engine the port does not drive (BDMA, MDMA, none).
 // EXPECT: engine is not DMA1 or DMA2
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include "kb/port/stm32/dma.hpp"
 
 struct Lpuart {

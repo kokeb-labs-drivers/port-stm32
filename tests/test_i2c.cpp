@@ -2,7 +2,7 @@
 // transfers and their bounded waits, the handle restore, the BUSY reset and the bit-banged
 // recovery.
 // Test code. SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include "support.hpp"
 
 namespace {

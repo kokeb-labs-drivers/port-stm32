@@ -1,6 +1,6 @@
 // The interrupt-mask pair of kb-core's read-modify-write helpers (kb_port_irq_save,
 // kb_port_irq_restore) over the fake PRIMASK. Test code. SPDX-License-Identifier: MIT Copyright (c)
-// 2026 The port-stm32 authors
+// 2026 Kokeb Labs
 #include "kb/port/stm32/irq.hpp"
 #include "support.hpp"
 

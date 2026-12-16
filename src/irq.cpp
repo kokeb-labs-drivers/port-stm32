@@ -4,7 +4,7 @@
 // own short sections use, so the port has one mask implementation. Single-core parts only: no
 // STM32 has a multi-core Armv6-M core or a hardware spin lock, so nothing else is taken here.
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <cstdint>
 
 #include "kb/port/stm32/irq.hpp"

@@ -1,6 +1,6 @@
 // OutputPin and InputPin over the fake HAL GPIO and EXTI: levels, the atomic toggle, claims, pulls
 // and interrupts with their line sharing rule. Test code. SPDX-License-Identifier: MIT Copyright
-// (c) 2026 The port-stm32 authors
+// (c) 2026 Kokeb Labs
 #include "support.hpp"
 
 namespace {

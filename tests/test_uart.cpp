@@ -1,6 +1,6 @@
 // Uart over the fake HAL UART: framing, the interrupt-fed ring, latched errors, RS-485 direction,
 // baud changes, the bounded waits and every refusal. Test code. SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <vector>
 
 #include "support.hpp"

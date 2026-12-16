@@ -1,6 +1,6 @@
 // AdcChannel over the fake HAL ADC (the shared instance, calibration, scaling), with every refusal.
 // Test code. SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include "support.hpp"
 
 namespace {

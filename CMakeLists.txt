@@ -7,7 +7,7 @@
 #              against fakes of every HAL call they make (tests/fakes/stm32), in two family variants.
 # kb-core comes from find_package(kb) when it is installed, else from the pinned copy in third_party/kb-core.
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The port-stm32 authors
+# Copyright (c) 2026 Kokeb Labs
 cmake_minimum_required(VERSION 3.25)
 
 project(kb_port_stm32 VERSION 0.1.0 DESCRIPTION "kb-core contracts over the STM32Cube HAL" LANGUAGES C CXX)

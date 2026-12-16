@@ -3,7 +3,7 @@
 // notifications, the HAL callbacks that pass them to the owner, and the interrupt entry point. Each
 // function converts its arguments, calls the HAL and returns VendorCode(HAL status, the handle's
 // ErrorCode); the handles live in the table below. SPDX-License-Identifier: MIT Copyright (c) 2026
-// The port-stm32 authors
+// Kokeb Labs
 #include <array>
 // The owners shared with the interrupts are std::atomic.
 // misra-lint: ignore KB-CPP-012

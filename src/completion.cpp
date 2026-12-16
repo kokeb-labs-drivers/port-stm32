@@ -2,7 +2,7 @@
 // own clock. Platform-free; the clock and the cycle counter come through sdk.hpp
 // (src/boundary/time.cpp, src/boundary/timer.cpp).
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <algorithm>
 // State shared with interrupts needs lock-free std::atomic (as kb-core's SpscRing does).
 // misra-lint: ignore KB-CPP-012

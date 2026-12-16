@@ -6,7 +6,7 @@
 // whether the DMA lapped), the halt with proof, and the fallback's one-shot scan. Platform-free;
 // the ADC registers are behind sdk.hpp (src/boundary/adc_stream.cpp, and src/boundary/adc.cpp for
 // the one-shot conversions), the stream in src/dma.cpp. SPDX-License-Identifier: MIT Copyright (c)
-// 2026 The port-stm32 authors
+// 2026 Kokeb Labs
 #include <cstddef>
 #include <cstdint>
 #include <span>

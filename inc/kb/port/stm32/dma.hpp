@@ -35,7 +35,7 @@
  * deadline passed; the transfer was stopped |
  *
  * SPDX-License-Identifier: MIT
- * Copyright (c) 2026 The port-stm32 authors
+ * Copyright (c) 2026 Kokeb Labs
  */
 #ifndef KB_PORT_STM32_DMA_HPP
 #define KB_PORT_STM32_DMA_HPP

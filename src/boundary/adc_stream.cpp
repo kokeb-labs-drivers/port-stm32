@@ -4,7 +4,7 @@
 // back, the DMA request bits, the overrun flag, start and stop. The stream's handle is its own (the
 // instance belongs to the stream alone, src/adc_stream.cpp); the DMA stream is
 // src/boundary/dma.cpp. Every decision is in the platform-free src/adc_stream.cpp.
-// SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include <array>
 #include <bit>
 #include <cstddef>

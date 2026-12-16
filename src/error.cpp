@@ -1,7 +1,7 @@
 // LastErrorRecord: the status and vendor code of an object's last call, written and read with
 // interrupts masked so concurrent calls from several tasks never tear it. Platform-free.
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <cstdint>
 
 #include "kb/port/stm32/error.hpp"

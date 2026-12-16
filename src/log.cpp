@@ -1,7 +1,7 @@
 // The log sinks (log.hpp): the line format, ItmLogSink on the ITM stimulus port and UartLogSink on
 // a port Uart. Platform-free; the ITM goes through sdk.hpp (src/boundary/log.cpp).
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <algorithm>
 #include <array>
 #include <bit>

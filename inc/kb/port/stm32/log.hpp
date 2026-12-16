@@ -9,7 +9,7 @@
  * UartLogSink drops the line when the Uart refuses it (its write_timeout bounds the call).
  *
  * SPDX-License-Identifier: MIT
- * Copyright (c) 2026 The port-stm32 authors
+ * Copyright (c) 2026 Kokeb Labs
  */
 #ifndef KB_PORT_STM32_LOG_HPP
 #define KB_PORT_STM32_LOG_HPP
