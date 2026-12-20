@@ -1,7 +1,7 @@
 // Every port type satisfies its kb::iface concepts (compile time) and works through the contract's
 // type-erased *Ref (run time, over the fakes).
 // Test code. SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <string>
 
 #include "support.hpp"

@@ -14,7 +14,7 @@
  * The header also declares kb-core's interrupt-mask pair, kb_port_irq_save and kb_port_irq_restore.
  *
  * SPDX-License-Identifier: MIT
- * Copyright (c) 2026 The port-stm32 authors
+ * Copyright (c) 2026 Kokeb Labs
  */
 #ifndef KB_PORT_STM32_IRQ_HPP
 #define KB_PORT_STM32_IRQ_HPP

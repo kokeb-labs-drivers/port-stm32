@@ -2,7 +2,7 @@
 // the UART interrupt entry point with its register reads. Each function converts its arguments,
 // calls the HAL and returns VendorCode(HAL status, the handle's ErrorCode); the handles live in the
 // table below. Every decision is in the platform-free src/uart.cpp.
-// SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include <array>
 // Slot pointers shared with the interrupts are std::atomic (release before the NVIC enable).
 // misra-lint: ignore KB-CPP-012

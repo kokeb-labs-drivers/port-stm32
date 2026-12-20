@@ -2,7 +2,7 @@
 // sdk.hpp. Family differences use the CMSIS family macros (STM32F4, STM32G4, STM32H7, STM32L4) and
 // the instance macros of the device header, here and in the other boundary files only. Every
 // decision is in the platform-free src/gpio.cpp.
-// SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include <array>
 #include <cstddef>
 #include <cstdint>

@@ -7,7 +7,7 @@
 // families build the SPI items over their cacheless SRAM and print SKIP for the H7-only items.
 // Bench code: built in CI (ci-cmake-matrix.yml), outside the MISRA claim.
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include <array>
 #include <cstddef>
 #include <cstdint>

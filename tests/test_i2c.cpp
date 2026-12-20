@@ -2,7 +2,7 @@
 // transfers and their bounded waits, the handle restore, the BUSY reset and the bit-banged
 // recovery.
 // Test code. SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include "support.hpp"
 
 namespace {
@@ -445,4 +445,44 @@ KB_TEST("i2c: SCL that rises late (or a short clock stretch) is waited for, then
   KB_CHECK_EQ(bus.RecoverBus(), Status::Ok);
   KB_CHECK_EQ(bus.Stats().scl_held, 0U);                    // not given up on the first low read
   KB_CHECK(fake::Calls("HAL_GPIO_WritePin") - writes > 4U); // the clocks were sent
+}
+
+KB_TEST("i2c: before the scheduler: no RTOS object or lock, transfers and recovery still run") {
+  Fresh();
+  fake::I2cPresent(kDev, true);
+  stm::I2cConfig c = Config();
+  c.before_scheduler = true;
+  c.timeout = kb::Milliseconds{5U};
+  stm::I2cController bus{c};
+  KB_REQUIRE(bus.EnsureReady() == Status::Ok);
+  // No mutex was made: a locked call would be refused (Busy); this one runs on its own.
+  const std::array<uint8_t, 2> tx{0x00U, 0x7CU};
+  KB_CHECK_EQ(bus.Write(kDev, tx), Status::Ok);
+  const std::array<uint8_t, 1> reply{0x7CU};
+  fake::I2cReply(reply);
+  std::array<uint8_t, 1> rx{};
+  KB_CHECK_EQ(bus.WriteRead(kDev, std::span<const uint8_t>{tx}.first(1), rx), Status::Ok);
+  KB_CHECK_EQ(rx[0], 0x7CU);
+  KB_CHECK_EQ(bus.Stats().lock_timeouts, 0U);
+  // A transfer that never completes ends on the poll cap and the cycle counter, not on RTOS sleeps.
+  fake::ForceLevel(kPortB, 8, 1);
+  fake::ForceLevel(kPortB, 9, 1);
+  fake::SetTickStep(0U);
+  fake::Stall("I2C", true);
+  KB_CHECK_EQ(bus.Write(kDev, tx), Status::Timeout);
+  KB_CHECK(bus.LastFailure() == I2cFailure::Timeout);
+  fake::Stall("I2C", false);
+  KB_CHECK_EQ(bus.Write(kDev, tx), Status::Ok);
+  // The recovery waits for a late SCL by spinning (1 ms per read, inside the release window), then
+  // clocks the bus.
+  fake::SetTickStep(1U);
+  fake::ForceLevelFor(kPortB, 8, 0, 2U);
+  fake::ForceLevelFor(kPortB, 9, 0, 3U);
+  KB_CHECK_EQ(bus.RecoverBus(), Status::Ok);
+  KB_CHECK_EQ(bus.Stats().scl_held, 0U);
+  // Released before the scheduler starts: a controller made after it takes the instance again.
+  KB_CHECK_EQ(bus.Release(), Status::Ok);
+  stm::I2cController later{Config()};
+  KB_CHECK_EQ(later.EnsureReady(), Status::Ok);
+  KB_CHECK_EQ(later.Write(kDev, tx), Status::Ok);
 }

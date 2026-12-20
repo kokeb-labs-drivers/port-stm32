@@ -28,7 +28,7 @@
  * bus answers `Fault` (port code 0xFB) until `SpiBus::Recover()`.
  *
  * SPDX-License-Identifier: MIT
- * Copyright (c) 2026 The port-stm32 authors
+ * Copyright (c) 2026 Kokeb Labs
  */
 #ifndef KB_PORT_STM32_SPI_DMA_HPP
 #define KB_PORT_STM32_SPI_DMA_HPP

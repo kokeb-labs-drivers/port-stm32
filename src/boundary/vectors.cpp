@@ -7,7 +7,7 @@
 // KB_PORT_STM32_VECTORS_EXCLUDE (each becomes KB_PORT_STM32_NO_<vector>), and calls the entry
 // points of irq.hpp from its own handlers for the port's instances. The DMA vectors dispatch to the
 // started DmaStream of the stream (src/dma.cpp); a stream the port does not own has its line
-// disabled. SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// disabled. SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include <cstdint>
 
 #include "kb/port/stm32/irq.hpp"

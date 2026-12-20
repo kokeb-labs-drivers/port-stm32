@@ -10,7 +10,7 @@
  * next to this one.
  *
  * Test code. SPDX-License-Identifier: MIT
- * Copyright (c) 2026 The port-stm32 authors
+ * Copyright (c) 2026 Kokeb Labs
  */
 #ifndef KB_FAKE_STM32_HAL_H
 #define KB_FAKE_STM32_HAL_H

@@ -1,5 +1,5 @@
 // Clock (the 64-bit extension of a 32-bit timer) and BusyWait (DWT). Test code.
-// SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include "support.hpp"
 
 KB_TEST("clock: an update interrupt of a timer the port's clock does not run on is switched off") {

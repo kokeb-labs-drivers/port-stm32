@@ -1,7 +1,7 @@
 // Compile-fail test: a stream interrupt priority outside the four implemented priority bits.
 // EXPECT: outside the implemented bits
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include "kb/port/stm32/dma.hpp"
 
 struct Adc1 {

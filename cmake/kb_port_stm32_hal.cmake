@@ -4,12 +4,18 @@
 #   KB_PORT_STM32_DEVICE        the CMSIS device macro, e.g. STM32G474xx, STM32H743xx, STM32F446xx, STM32L476xx
 #   KB_PORT_STM32_CORE          cm7 (cm4 comes later): required for the dual-core STM32H745/H747/H755/H757, refused on
 #                               any other device; the port adds CORE_CM7 itself
-#   KB_PORT_STM32_HAL_CONF_DIR  the folder of the application's stm32<family>xx_hal_conf.h (required)
+#   KB_PORT_STM32_HAL_CONF_DIR  the folder of the application's stm32<family>xx_hal_conf.h (required unless
+#                               KB_PORT_STM32_HAL_TARGET is set)
+#   KB_PORT_STM32_HAL_TARGET    optional: a CMake target that already builds the HAL and CMSIS of this device (a BSP's
+#                               vendored STM32Cube tree, pinned in its own vendor.lock). The port then fetches nothing
+#                               and links that target, so an image holds one HAL. The target must build at least the
+#                               modules of _kb_hal_modules the port uses and carry the device macro, USE_HAL_DRIVER and
+#                               the HAL configuration's include folder; the port adds its family and core defines.
 #
 # FetchContent takes each repository at the commit below (never a branch): FETCHCONTENT_SOURCE_DIR_<NAME> may point
 # at a local clone of the same commit (offline builds); the commit of such a folder is checked too.
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The port-stm32 authors
+# Copyright (c) 2026 Kokeb Labs
 include_guard(GLOBAL)
 include(FetchContent)
 
@@ -67,6 +73,21 @@ function(kb_port_stm32_hal)
                         "${KB_PORT_STM32_DEVICE} has one core")
   endif()
   string(TOLOWER "${family}" low)
+  if(KB_PORT_STM32_HAL_TARGET)
+    # The application's HAL (one HAL per image): nothing fetched; the version is the application's pin, and the
+    # port's own HAL pins (docs/soup.md) do not apply to that image.
+    if(NOT TARGET "${KB_PORT_STM32_HAL_TARGET}")
+      message(FATAL_ERROR "[kb-port-stm32] KB_PORT_STM32_HAL_TARGET '${KB_PORT_STM32_HAL_TARGET}' is not a target: add "
+                          "the HAL library before the port")
+    endif()
+    add_library(kb_port_stm32_hal INTERFACE)
+    target_link_libraries(kb_port_stm32_hal INTERFACE "${KB_PORT_STM32_HAL_TARGET}")
+    target_compile_definitions(kb_port_stm32_hal INTERFACE KB_PORT_STM32_${family} ${core_define})
+    message(STATUS "[kb-port-stm32] HAL from the application target ${KB_PORT_STM32_HAL_TARGET}")
+    set(KB_PORT_STM32_FAMILY "${family}" PARENT_SCOPE)
+    set(KB_PORT_STM32_STARTUP "" PARENT_SCOPE) # the application's start-up file
+    return()
+  endif()
   if(NOT EXISTS "${KB_PORT_STM32_HAL_CONF_DIR}/stm32${low}xx_hal_conf.h")
     message(FATAL_ERROR "[kb-port-stm32] KB_PORT_STM32_HAL_CONF_DIR must hold stm32${low}xx_hal_conf.h")
   endif()

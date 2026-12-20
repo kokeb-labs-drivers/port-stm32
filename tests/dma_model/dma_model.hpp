@@ -2,7 +2,7 @@
 // adc_stream.cpp): every sdk:: DMA, SPI-by-DMA and ADC-stream call drives kb-core's host model
 // (kb::dma::host::Machine, DmaEngine, HwRing) instead of registers. This header is the tests'
 // control of it. Test code, outside the MISRA claim. SPDX-License-Identifier: MIT Copyright (c)
-// 2026 The port-stm32 authors
+// 2026 Kokeb Labs
 #ifndef KB_PORT_STM32_TESTS_DMA_MODEL_HPP
 #define KB_PORT_STM32_TESTS_DMA_MODEL_HPP
 

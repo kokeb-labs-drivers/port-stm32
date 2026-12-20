@@ -1,7 +1,7 @@
 # Configure-time logic test (ctest kb_port_stm32_rtos_config): the blocking-wait define follows every spelling of
 # KB_RTOS, and the RTOS priority limit is read from a FreeRTOSConfig.h. Test code.
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The port-stm32 authors
+# Copyright (c) 2026 Kokeb Labs
 include("${ROOT}/cmake/kb_port_stm32_rtos.cmake")
 foreach(_case IN ITEMS "HOST;TRUE" "host;TRUE" "FREERTOS;TRUE" "freertos;TRUE" "FreeRTOS;TRUE" "NONE;FALSE" "none;FALSE"
               ";FALSE")

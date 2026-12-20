@@ -10,7 +10,7 @@
  * with interrupts masked (IrqGuard), so an interrupt sees either the old entry or the new one.
  *
  * SPDX-License-Identifier: MIT
- * Copyright (c) 2026 The port-stm32 authors
+ * Copyright (c) 2026 Kokeb Labs
  */
 #ifndef KB_PORT_STM32_SRC_STATE_HPP
 #define KB_PORT_STM32_SRC_STATE_HPP

@@ -3,7 +3,7 @@
 // registers one bit at a time, the request routing (DMAMUX on G4, H7 and L4+, CHSEL on F4, CSELR on
 // L4), the stream's NVIC line, and the Cortex-M7 data cache and MPU read-back. Each function
 // converts, accesses and returns; every decision is in the platform-free src/dma.cpp.
-// SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include <array>
 #include <cstddef>
 #include <cstdint>

@@ -1,7 +1,7 @@
 // The STM32 HAL fake: definitions of every HAL and CMSIS function the boundary files call (the link
 // seam), with error injection by function name and a small model of each peripheral. Test code.
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include "fake_stm32_hal.hpp"
 
 #include "kb/port/stm32/irq.hpp"

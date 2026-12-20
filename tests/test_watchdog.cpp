@@ -1,7 +1,7 @@
 // Watchdog over the fake IWDG, RCC reset flags and debug unit: the window arithmetic, the arm
 // rules, the refused kick before the arm, the reset cause read once, the debug-freeze readout, and
 // the kb-core Watchdog contract (the host fake's scenario run on both). Test code.
-// SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include <array>
 #include <cstdint>
 #include <vector>

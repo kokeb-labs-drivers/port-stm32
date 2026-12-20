@@ -1,7 +1,7 @@
 // Pins and instances of the STM32G474xx example (alternate functions from the device datasheet's
 // alternate function table). Example code.
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #ifndef KB_PORT_STM32_EXAMPLE_BOARD_HPP
 #define KB_PORT_STM32_EXAMPLE_BOARD_HPP
 

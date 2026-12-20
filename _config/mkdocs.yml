@@ -6,7 +6,7 @@ site_name: port-stm32
 site_description: >-
   kb-core's bus, pin, clock and log contracts implemented over the STM32Cube HAL for STM32 G4, H7, F4 and L4.
 repo_url: https://github.com/kokeb-labs-drivers/port-stm32
-copyright: Copyright (c) 2026 The port-stm32 authors
+copyright: Copyright (c) 2026 Kokeb Labs
 docs_dir: ../docs
 site_dir: ../site
 

@@ -4,7 +4,7 @@
 // the one table below, so they are one file: a timer is the clock's or PWM's, never both (the
 // platform-free files enforce it). Each function converts its arguments, calls the HAL and returns
 // VendorCode(HAL status, 0). Every decision is in src/pwm.cpp and src/time.cpp.
-// SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include <array>
 #include <cstddef>
 #include <cstdint>

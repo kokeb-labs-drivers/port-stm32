@@ -1,7 +1,7 @@
 // The host implementation of the port's DMA boundary (sdk:: DMA, SPI-by-DMA and ADC-stream calls)
 // over kb-core's host DMA-and-cache model; see dma_model.hpp. Test code, outside the MISRA claim.
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include "dma_model.hpp"
 
 #include <array>

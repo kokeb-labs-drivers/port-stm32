@@ -1,5 +1,5 @@
 // TimerCut over the fake timers: the register-only cut, its read-back of the pad, and the StopLine
-// shape. Test code. SPDX-License-Identifier: MIT Copyright (c) 2026 The port-stm32 authors
+// shape. Test code. SPDX-License-Identifier: MIT Copyright (c) 2026 Kokeb Labs
 #include "stop_line_concept.hpp"
 #include "support.hpp"
 

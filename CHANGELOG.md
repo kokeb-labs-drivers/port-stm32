@@ -5,8 +5,45 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
 
 ## [Unreleased]
 
+## [0.1.0-rc.2] - 2026-12-19
+
+Second release candidate: DMA, the IWDG watchdog, the interrupt-mask pair, an I2C mode for use before the
+scheduler, building against an application's HAL target, and the fixes from the first candidate's review. Not
+verified on a target.
+
+Known limits:
+
+- The SPI interrupt ceilings are estimates; a bench measurement per family is not yet done. A long critical section
+  or a higher-priority interrupt can still overrun an F4 frame at the ceiling (`BusError`).
+- A shared ADC vector with an application instance on it must be excluded (`KB_PORT_STM32_VECTORS_EXCLUDE`); the port
+  does not clear the application instance's flags.
+- No CodeQL MISRA scan of the current code yet (the pull request's CI produces it).
+
+### Breaking
+
+- A write NACK is `Nack` (`DataNack`) unless `I2cConfig::nack_probe` is set; no address-only probe is sent by default
+  and never during `EnsureReady()`.
+- `Uart::write_timeout` bounds the whole write (was per 65535-byte chunk); `Uart::OnByte()`/`OnErrors()` became
+  `OnInterrupt(UartEvent)`.
+- `Clock::Combine()` takes a `ClockSample` and says whether the sample is consistent.
+- `CORE_CM4` builds of dual-core STM32H7 parts are refused at configure time (the Cortex-M7 core is supported, see
+  Added); set `KB_PORT_STM32_CORE=cm7` on these parts.
+- Removed: the `drivers/` submodules (pcal9555, tmc5160, bno08x), `drivers/drivers.lock.yml`, the pin-hygiene
+  workflow and `driver_adapters.hpp`; bind a chip driver through the port as kb-core's examples do. The example
+  firmware is now `port_selftest` (the port's self test only). A port stands alone and the repository root stays small.
+
 ### Added
 
+- `I2cConfig::before_scheduler`: an `I2cController` for early boot, before the RTOS scheduler starts (a power IC
+  checked before the clocks are raised). `EnsureReady()` creates no `kb::rtos` object, transfers take no lock (one
+  caller), waits poll the completion flag bounded by the poll cap and the DWT (never by RTOS sleeps), and the bus
+  recovery waits for SCL by spinning; the controller is released before the scheduler starts and a later controller
+  takes the instance again. Host test in `tests/test_i2c.cpp`. Not verified on a target.
+- `KB_PORT_STM32_BOUNDARY_EXCLUDE`: boundary files not built because the application's HAL configuration leaves
+  their module out (for example `adc;can`); that peripheral's classes are then not usable in the image.
+- `KB_PORT_STM32_HAL_TARGET` (`cmake/kb_port_stm32_hal.cmake`): build the port against the application's own HAL
+  target (a BSP's vendored STM32Cube tree) instead of fetching one, so an image links one HAL; the port adds only its
+  family and core defines.
 - `TimerCut` (`pwm.hpp`, `src/pwm.cpp`, `src/boundary/timer.cpp`): a register-only cut of one PWM channel with the
   shape of kb-core's `kb::runtime::StopLine` (`kRegisterLevel`, `Cut()`, `ReadBack()`). `Cut()` writes the compare
   register to 0 and then the update event (two writes, no read-modify-write, no HAL call, no lock, no wait), so it
@@ -60,12 +97,9 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
   procedure for an STM32H7 board with its wiring figures, the evidence form (`docs/assurance/bench/`).
 - Known limit: `kb::dma::Stream` needs 64-bit atomics that the Arm GNU toolchain lowers to `libatomic` calls it does
   not ship; the bench app carries a weak pair (`tests/target/dma/atomic64.c`) until kb-core keeps 32-bit stamps.
-
-### Removed
-
-- The `drivers/` submodules (pcal9555, tmc5160, bno08x), `drivers/drivers.lock.yml`, the pin-hygiene workflow and
-  `driver_adapters.hpp`. The example firmware is now `port_selftest` (the port's self test only); chip drivers are
-  bound through the port in kb-core's examples. A port stands alone and the repository root stays small.
+- `completion.hpp` (`Deadline`, `Completion`), `docs/waits.md`, `docs/integration.md` (CubeMX, priorities, RTOS
+  start-up, the H7 cache and DMA rules, dual core), `docs/kb-core-dependency.md`, `docs/misra-review.md`.
+- The example under FreeRTOS (`-DEXAMPLE_RTOS=FREERTOS`, FreeRTOS-Kernel V11.1.0 pinned) and its CI build for G4.
 
 ### Changed
 
@@ -87,14 +121,12 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
   are gone; `time.cpp` is split into `time.cpp`, `completion.cpp` and `log.cpp`, `i2c_controller.cpp` is `i2c.cpp`
   and `spi_device.cpp` is `spi.cpp`. `tools/check_layout.py` (preflight and ctest) fails on a header without its
   source or a file that matches no header. No behaviour change; the MISRA records name the new files.
-
-### Known limits
-
-- The SPI interrupt ceilings are estimates; a bench measurement per family is not yet done. A long critical section
-  or a higher-priority interrupt can still overrun an F4 frame at the ceiling (`BusError`).
-- A shared ADC vector with an application instance on it must be excluded (`KB_PORT_STM32_VECTORS_EXCLUDE`); the port
-  does not clear the application instance's flags.
-- No CodeQL MISRA scan of the current code yet (the pull request's CI produces it).
+- `I2cController::WriteRead()` writes any number of bytes before the repeated START (was at most 2).
+- New config fields: `I2cConfig::irq_priority`, `I2cConfig::nack_probe`, `SpiBusConfig::irq_priority`,
+  `CanConfig::irq_priority`. New interrupt entry points: `HandleI2cIrq`, `HandleSpiIrq`, `HandleAdcIrq`,
+  `HandleCanIrq`. The port defines the HAL completion callbacks of I2C, SPI, ADC and CAN.
+- kb-core copy re-pinned to kb-core `main` (`efd67da`); the snapshot tool copies the whole `cmake/` folder and refuses
+  a commit that is not on `origin/main`.
 
 ### Fixed
 
@@ -105,7 +137,6 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
 - The SPI clock actually used is recorded (`Stats().actual_clock_hz`) and lowered selections counted (`clamps`).
 - I2C recovery waits up to 25 ms for SCL to rise before it counts SCL as held and skips the clocks.
 - The TIM2/TIM5 vector switches its NVIC line off when no `Clock` runs on that timer.
-
 - SPI interrupt transfers are limited to a per-family SCK ceiling (core / 64 on F4, core / 40 with a FIFO), so the
   per-byte interrupt cannot overrun the receiver; `ActualClockHz()` reports the SCK used. An abort makes every
   device's next frame re-initialise the bus.
@@ -120,7 +151,6 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
   a recovery that finds SCL held low sends no clocks and is counted (`scl_held`).
 - The UART transmit frame and the interrupt slot pointers are atomics with release/acquire order.
 - CAN frames received before a `Release()` are not delivered after the reopen.
-
 - The interrupt vectors are linked for certain: the vector file is an object library added to every firmware that
   links the port. Before, it sat in the static archive, a weak reference from the startup file never pulled it in,
   and every USART, EXTI and TIM2/TIM5 interrupt ran `Default_Handler`. The example firmware checks with `nm` after
@@ -155,27 +185,6 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
 - H7 read-only SPI frames are full duplex (the HAL's receive-only call switched to simplex receive).
 - clang-tidy's configuration is valid for clang-tidy 18 (the host job ran nothing), and the pre-flight fails on a
   configuration error.
-
-### Changed
-
-- `I2cController::WriteRead()` writes any number of bytes before the repeated START (was at most 2).
-- A write NACK is `Nack` (`DataNack`) unless `I2cConfig::nack_probe` is set; no address-only probe is sent by default
-  and never during `EnsureReady()`.
-- `Uart::write_timeout` bounds the whole write (was per 65535-byte chunk); `Uart::OnByte()`/`OnErrors()` became
-  `OnInterrupt(UartEvent)`.
-- `Clock::Combine()` takes a `ClockSample` and says whether the sample is consistent.
-- New config fields: `I2cConfig::irq_priority`, `I2cConfig::nack_probe`, `SpiBusConfig::irq_priority`,
-  `CanConfig::irq_priority`. New interrupt entry points: `HandleI2cIrq`, `HandleSpiIrq`, `HandleAdcIrq`,
-  `HandleCanIrq`. The port defines the HAL completion callbacks of I2C, SPI, ADC and CAN.
-- Dual-core STM32H7 parts and `CORE_CM4` builds are refused.
-- kb-core copy re-pinned to kb-core `main` (`efd67da`); the snapshot tool copies the whole `cmake/` folder and refuses
-  a commit that is not on `origin/main`.
-
-### Added
-
-- `completion.hpp` (`Deadline`, `Completion`), `docs/waits.md`, `docs/integration.md` (CubeMX, priorities, RTOS
-  start-up, the H7 cache and DMA rules, dual core), `docs/kb-core-dependency.md`, `docs/misra-review.md`.
-- The example under FreeRTOS (`-DEXAMPLE_RTOS=FREERTOS`, FreeRTOS-Kernel V11.1.0 pinned) and its CI build for G4.
 
 ## [0.1.0-rc.1]
 

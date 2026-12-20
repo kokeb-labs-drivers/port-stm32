@@ -1,7 +1,7 @@
 // Deadline and Completion (completion.hpp): every port wait is bounded on the port's own clock (the
 // DWT before a Clock runs), never on HAL_GetTick, and ends even when no clock advances (the poll
 // cap). Test code. SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #include "support.hpp"
 
 KB_TEST("wait: a completion done before the wait returns at once with its code") {

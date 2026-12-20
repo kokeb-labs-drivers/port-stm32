@@ -100,5 +100,6 @@ pins and clocks, timing limits and results, plus the [families](docs/families.md
 
 ## Licence
 
-MIT, copyright The port-stm32 authors ([LICENSE](LICENSE)). The fetched STM32Cube HAL and CMSIS files keep their
-own licences (BSD-3-Clause, Apache-2.0). Contact: <kokeblabs@gmail.com>.
+MIT, copyright Kokeb Labs ([LICENSE](LICENSE)). The fetched STM32Cube HAL and CMSIS files keep their
+own licences (BSD-3-Clause, Apache-2.0). Contact:
+[GitHub Discussions](https://github.com/kokeb-labs/.github/discussions).

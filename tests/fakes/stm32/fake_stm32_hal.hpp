@@ -1,7 +1,7 @@
 // The test control of the STM32 HAL fake (fake_stm32_hal.cpp): error injection per HAL function,
 // call counts and a small model of each peripheral, so the tests drive every branch of the port.
 // Test code. SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The port-stm32 authors
+// Copyright (c) 2026 Kokeb Labs
 #ifndef KB_FAKE_STM32_CONTROL_HPP
 #define KB_FAKE_STM32_CONTROL_HPP
 
