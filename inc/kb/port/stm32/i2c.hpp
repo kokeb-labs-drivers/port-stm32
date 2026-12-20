@@ -34,6 +34,15 @@
  * NACK. It is off by default: some devices (secure elements) NACK every poll while busy, and an
  * address-only frame can make them hold the bus. EnsureReady() never probes.
  *
+ * **Before the scheduler.** A board that must talk to a device before the RTOS runs (a power IC
+ * checked before the clocks are raised) sets `before_scheduler`. EnsureReady() then creates no
+ * kb::rtos object, so no RTOS call can leave BASEPRI raised and mask the I2C interrupts or the HAL
+ * time base (docs/integration.md). A transfer still runs on the interrupts; the caller polls the
+ * completion flag, bounded by a Deadline on the DWT cycle counter (or the port's clock) with the
+ * poll cap, never by RTOS sleeps. The bus recovery waits for SCL by spinning, not by SleepFor.
+ * There is no lock: one context uses the controller, which it Release()s before the scheduler
+ * starts; a controller made after that (without the flag) may take the instance again.
+ *
  * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 Kokeb Labs
  */
@@ -50,6 +59,7 @@
 #include "kb/interfaces/types.hpp"
 #include "kb/port/stm32/completion.hpp"
 #include "kb/port/stm32/error.hpp"
+#include "kb/port/stm32/time.hpp"
 #include "kb/rtos/mutex.hpp"
 #include "kb/utils/result.hpp"
 #include "kb/utils/status.hpp"
@@ -73,6 +83,10 @@ struct I2cConfig {
   bool auto_recover{true};      ///< Run RecoverBus() when a stuck line is found.
   bool nack_probe{false};       ///< After a write NACK, probe the address to split address/data.
   uint8_t irq_priority{5U};     ///< NVIC priority of the event and error interrupts.
+  /// Early-boot use, before the RTOS scheduler starts (see "Before the scheduler" in the file
+  /// note): no kb::rtos object is created or called, waits poll on the port's clock, and there is
+  /// no lock (one caller only). Release() the controller before the scheduler starts.
+  bool before_scheduler{false};
 };
 
 /** @brief Counters of an I2C controller since EnsureReady(). */
@@ -153,6 +167,8 @@ private:
   enum class Op : uint8_t { Probe, Write, WriteRead, Read };
   [[nodiscard]] kb::Status transfer(Op op, uint8_t address, std::span<const uint8_t> tx,
                                     std::span<uint8_t> rx) noexcept;
+  [[nodiscard]] kb::Status transferLocked(Op op, uint8_t address, std::span<const uint8_t> tx,
+                                          std::span<uint8_t> rx) noexcept;
   [[nodiscard]] uint32_t run(Op op, uint8_t address, std::span<const uint8_t> tx,
                              std::span<uint8_t> rx) noexcept;
   [[nodiscard]] uint32_t await(uint32_t started, Deadline& deadline) noexcept;
@@ -165,6 +181,8 @@ private:
   [[nodiscard]] kb::Status recoverLocked() noexcept;
   [[nodiscard]] bool configValid() const noexcept;
   [[nodiscard]] uint32_t timingRegister(bool& ok) const noexcept;
+  [[nodiscard]] Deadline deadlineOf(kb::Milliseconds budget) const noexcept;
+  void waitSclMs(BusyWait& wait, Deadline& deadline) const noexcept;
 
   I2cConfig config_;
   kb::rtos::Mutex mutex_;

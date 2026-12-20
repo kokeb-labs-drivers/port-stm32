@@ -29,6 +29,7 @@ constexpr std::size_t kMaxTransferBytes = 0xFFFFU; // the HAL's uint16_t length
 constexpr uint32_t kRecoveryClocks = 9U;
 constexpr uint32_t kSclReleaseMs = 25U; // the SMBus clock-low timeout (25 to 35 ms)
 constexpr uint32_t kHalfPeriodUs = 5U;  // 100 kHz while recovering
+constexpr uint32_t kUsPerMs = 1000U;
 // HAL_I2C_ERROR_AF (acknowledge failure): bit 2 of ErrorCode on every family.
 constexpr uint32_t kErrorAf = 0x04U;
 // HAL_I2C_ERROR_TIMEOUT: bit 5 of ErrorCode on every family.
@@ -148,6 +149,23 @@ uint32_t I2cController::timingRegister(bool& ok) const noexcept {
   return timing;
 }
 
+// Before the scheduler no wait may count on RTOS sleeps (a take of an uncreated semaphore returns
+// at once): the poll cap bounds it instead. Otherwise the build's RTOS backend decides.
+Deadline I2cController::deadlineOf(kb::Milliseconds budget) const noexcept {
+  return config_.before_scheduler ? Deadline{budget, false} : Deadline{budget};
+}
+
+// One millisecond of the SCL release wait: a spin before the scheduler (no RTOS call), else an
+// RTOS sleep counted on the deadline.
+void I2cController::waitSclMs(BusyWait& wait, Deadline& deadline) const noexcept {
+  if (config_.before_scheduler) {
+    wait.WaitUs(kb::Microseconds{kUsPerMs});
+  } else {
+    kb::rtos::SleepFor(kb::Milliseconds{1U});
+    deadline.Slept(1U);
+  }
+}
+
 kb::Status I2cController::EnsureReady() noexcept {
   kb::Status status = kb::Status::Ok;
   if (!ready_) {
@@ -161,7 +179,9 @@ kb::Status I2cController::EnsureReady() noexcept {
       const uint32_t timing = timingRegister(timing_ok);
       if (!timing_ok) {
         code = port_code::kInvalidArgument;
-      } else if (!Created(mutex_.Create()) || (done_.Create() != kb::Status::Ok)) {
+      } else if (!config_.before_scheduler &&
+                 (!Created(mutex_.Create()) || (done_.Create() != kb::Status::Ok))) {
+        // Before the scheduler no RTOS object is made: the completion is polled, no lock is held.
         code = port_code::kRtosObject;
       } else {
         code = sdk::I2cOpen(config_, timing, done_); // never probes a device
@@ -233,7 +253,7 @@ uint32_t I2cController::await(uint32_t started, Deadline& deadline) noexcept {
 
 uint32_t I2cController::run(Op op, uint8_t address, std::span<const uint8_t> tx,
                             std::span<uint8_t> rx) noexcept {
-  Deadline deadline{config_.timeout};
+  Deadline deadline = deadlineOf(config_.timeout);
   const uint8_t instance = config_.instance;
   sdk::I2cPrepare(instance); // flush TXDR/RXDR, clear stale CR2 transfer fields
   uint32_t code = hal::kOk;
@@ -260,17 +280,27 @@ kb::Status I2cController::transfer(Op op, uint8_t address, std::span<const uint8
              (rx.size() > kMaxTransferBytes)) {
     status = error_.Set(kb::Status::InvalidArgument, port_code::kInvalidArgument);
   } else {
-    const kb::rtos::LockGuard lock{mutex_, config_.timeout};
-    if (!lock.OwnsLock()) {
-      count(&I2cStats::lock_timeouts);
-      status = error_.Set(kb::Status::Busy, port_code::kLockTimeout);
+    if (config_.before_scheduler) {
+      status = transferLocked(op, address, tx, rx); // one caller, no mutex: no RTOS call
     } else {
-      count(&I2cStats::transfers);
-      status = classify(run(op, address, tx, rx), op, address);
-      if (status != kb::Status::Ok) {
-        count(&I2cStats::failures);
+      const kb::rtos::LockGuard lock{mutex_, config_.timeout};
+      if (!lock.OwnsLock()) {
+        count(&I2cStats::lock_timeouts);
+        status = error_.Set(kb::Status::Busy, port_code::kLockTimeout);
+      } else {
+        status = transferLocked(op, address, tx, rx);
       }
     }
+  }
+  return status;
+}
+
+kb::Status I2cController::transferLocked(Op op, uint8_t address, std::span<const uint8_t> tx,
+                                         std::span<uint8_t> rx) noexcept {
+  count(&I2cStats::transfers);
+  const kb::Status status = classify(run(op, address, tx, rx), op, address);
+  if (status != kb::Status::Ok) {
+    count(&I2cStats::failures);
   }
   return status;
 }
@@ -293,7 +323,7 @@ kb::iface::I2cFailure I2cController::failureOf(uint32_t code, Op op, uint8_t add
     } else if (config_.nack_probe) {
       // One address-only probe tells an address NACK from a data NACK (opt-in: see i2c.hpp).
       restoreLocked();
-      Deadline probe_deadline{config_.timeout};
+      Deadline probe_deadline = deadlineOf(config_.timeout);
       done_.Arm();
       const uint32_t probe =
           await(sdk::I2cStartTransmit(config_.instance, address, std::span<const uint8_t>{}, false),
@@ -369,11 +399,10 @@ kb::Status I2cController::recoverLocked() noexcept {
   // SCL rising slowly after the release, or a device stretching the clock, reads low for a while:
   // wait up to the SMBus clock-low timeout for it to rise. A device that still holds SCL low
   // cannot be clocked free: counted apart (scl_held), no clocks sent.
-  Deadline release{kb::Milliseconds{kSclReleaseMs}};
+  Deadline release = deadlineOf(kb::Milliseconds{kSclReleaseMs});
   bool scl_held = !sdk::PinRead(config_.scl);
   while (scl_held && !release.Expired()) {
-    kb::rtos::SleepFor(kb::Milliseconds{1U});
-    release.Slept(1U);
+    waitSclMs(wait, release);
     scl_held = !sdk::PinRead(config_.scl);
   }
   if (scl_held) {
@@ -414,6 +443,8 @@ kb::Status I2cController::RecoverBus() noexcept {
   kb::Status status = kb::Status::NotReady;
   if (!ready_) {
     static_cast<void>(error_.Set(status, port_code::kNotReady));
+  } else if (config_.before_scheduler) {
+    status = recoverLocked(); // one caller, no mutex: no RTOS call
   } else {
     const kb::rtos::LockGuard lock{mutex_, config_.timeout};
     if (!lock.OwnsLock()) {

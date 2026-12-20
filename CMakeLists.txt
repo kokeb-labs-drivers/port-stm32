@@ -22,6 +22,10 @@ set(KB_PORT_STM32_VECTORS_EXCLUDE "" CACHE STRING
 set(KB_PORT_STM32_DEVICE "" CACHE STRING "CMSIS device macro, e.g. STM32G474xx (empty: off target)")
 set(KB_PORT_STM32_CORE "" CACHE STRING "cm7 (cm4 comes later): the core of a dual-core STM32H745, H747, H755 or H757; empty on other devices")
 set(KB_PORT_STM32_HAL_CONF_DIR "" CACHE PATH "Folder of the application's stm32<family>xx_hal_conf.h")
+set(KB_PORT_STM32_HAL_TARGET "" CACHE STRING
+    "Optional: the application's HAL library target (one HAL per image; cmake/kb_port_stm32_hal.cmake)")
+set(KB_PORT_STM32_BOUNDARY_EXCLUDE "" CACHE STRING
+    "Boundary files not built because the application's HAL leaves the module out, e.g. adc;can;spi;spi_dma (docs/integration.md)")
 
 # One source per public header (src/<stem>.cpp; tools/check_layout.py checks it).
 set(KB_PORT_STM32_LOGIC_SOURCES
@@ -77,8 +81,20 @@ if(_kb_port_blocks)
 endif()
 
 list(TRANSFORM KB_PORT_STM32_LOGIC_SOURCES PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/" OUTPUT_VARIABLE _kb_port_logic)
-list(TRANSFORM KB_PORT_STM32_BOUNDARY_SOURCES PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/" OUTPUT_VARIABLE _kb_port_boundary)
-list(TRANSFORM KB_PORT_STM32_DMA_BOUNDARY_SOURCES PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/" OUTPUT_VARIABLE _kb_port_dma_boundary)
+# A boundary file whose HAL module the application's stm32<family>xx_hal_conf.h does not enable cannot compile; the
+# application names it here. The peripheral's classes are then not usable: a call to one fails at link time.
+set(_kb_port_boundary_sources ${KB_PORT_STM32_BOUNDARY_SOURCES})
+set(_kb_port_dma_boundary_sources ${KB_PORT_STM32_DMA_BOUNDARY_SOURCES})
+foreach(_component IN LISTS KB_PORT_STM32_BOUNDARY_EXCLUDE)
+  set(_file "src/boundary/${_component}.cpp")
+  if(NOT ((_file IN_LIST KB_PORT_STM32_BOUNDARY_SOURCES) OR (_file IN_LIST KB_PORT_STM32_DMA_BOUNDARY_SOURCES)))
+    message(FATAL_ERROR "[kb-port-stm32] KB_PORT_STM32_BOUNDARY_EXCLUDE: '${_component}' names no boundary file")
+  endif()
+  list(REMOVE_ITEM _kb_port_boundary_sources "${_file}")
+  list(REMOVE_ITEM _kb_port_dma_boundary_sources "${_file}")
+endforeach()
+list(TRANSFORM _kb_port_boundary_sources PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/" OUTPUT_VARIABLE _kb_port_boundary)
+list(TRANSFORM _kb_port_dma_boundary_sources PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/" OUTPUT_VARIABLE _kb_port_dma_boundary)
 
 # The platform-free logic alone (no HAL header anywhere): the poison build and the Cortex-M cross build.
 add_library(kb_port_stm32_platform_free OBJECT EXCLUDE_FROM_ALL ${_kb_port_logic})
