@@ -791,6 +791,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#one-hal-per-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One HAL per image
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#caches-and-dma-h7" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1262,6 +1273,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#one-hal-per-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One HAL per image
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#caches-and-dma-h7" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1434,6 +1456,24 @@ call the RTOS unless the application's EXTI callback does).</p>
 first task), never from a static constructor: an RTOS object created before the scheduler can leave BASEPRI
 raised until the scheduler starts, which stops the HAL time base. The example under <code>EXAMPLE_RTOS=FREERTOS</code> does
 this.</p>
+<p>A board that must reach a device before the scheduler runs (for example a power IC checked before the clocks are
+raised) sets <code>I2cConfig::before_scheduler</code> on an <code>I2cController</code> used only there. That controller creates no
+<code>kb::rtos</code> object and takes no lock, its waits poll the completion flag bounded by the DWT cycle counter and the poll
+cap, and its bus recovery spins instead of sleeping. One context uses it; it is <code>Release()</code>d before the scheduler
+starts, and the controller the application makes afterwards (without the flag) takes the instance again. The I2C
+vectors must be served (by the port's vector file, or by the application calling <code>HandleI2cIrq()</code>) and the interrupt
+must be unmasked: before any RTOS call BASEPRI is 0.</p>
+<h2 id="one-hal-per-image">One HAL per image<a class="headerlink" href="#one-hal-per-image" title="Permanent link">&para;</a></h2>
+<p>By default the port fetches the STM32Cube HAL and CMSIS at pinned commits (<a href="../soup/">SOUP</a>). An application whose
+BSP already vendors a HAL (pinned in its own <code>vendor.lock</code>) sets <code>KB_PORT_STM32_HAL_TARGET</code> to that library target:
+the port then fetches nothing and links it, so the image holds one HAL, at the BSP's version. The target must build
+the HAL modules the port uses (<code>hal</code>, <code>hal_cortex</code>, <code>hal_rcc</code>, <code>hal_gpio</code>, <code>hal_dma</code>, <code>hal_i2c</code>, ... as listed in
+<code>cmake/kb_port_stm32_hal.cmake</code>) and carry the device macro, <code>USE_HAL_DRIVER</code> and the HAL configuration's include
+folder; the port adds <code>KB_PORT_STM32_&lt;family&gt;</code> and, on a dual-core H7, <code>CORE_CM7</code>.</p>
+<p>A BSP's HAL configuration enables only the modules its board uses. A boundary file whose module is left out (an ADC
+or FDCAN the board does not have) cannot compile against it: name its component in <code>KB_PORT_STM32_BOUNDARY_EXCLUDE</code>
+(for example <code>adc;can</code>) and the port does not build it. That peripheral's classes are then not usable in the image;
+a call to one fails at link time, never at run time.</p>
 <h2 id="caches-and-dma-h7">Caches and DMA (H7)<a class="headerlink" href="#caches-and-dma-h7" title="Permanent link">&para;</a></h2>
 <p>Interrupt-driven transfers are CPU copies: they need no cache maintenance, and caller buffers may be anywhere the CPU
 can reach, D-cache on or off. DMA transfers (<a href="../dma/">DMA</a>) never use a caller buffer: they go through port-owned

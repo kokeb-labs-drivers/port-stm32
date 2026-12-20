@@ -1424,6 +1424,16 @@
 <h2 id="unreleased">[Unreleased]<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
+<li><code>I2cConfig::before_scheduler</code>: an <code>I2cController</code> for early boot, before the RTOS scheduler starts (a power IC
+  checked before the clocks are raised). <code>EnsureReady()</code> creates no <code>kb::rtos</code> object, transfers take no lock (one
+  caller), waits poll the completion flag bounded by the poll cap and the DWT (never by RTOS sleeps), and the bus
+  recovery waits for SCL by spinning; the controller is released before the scheduler starts and a later controller
+  takes the instance again. Host test in <code>tests/test_i2c.cpp</code>. Not verified on a target.</li>
+<li><code>KB_PORT_STM32_BOUNDARY_EXCLUDE</code>: boundary files not built because the application's HAL configuration leaves
+  their module out (for example <code>adc;can</code>); that peripheral's classes are then not usable in the image.</li>
+<li><code>KB_PORT_STM32_HAL_TARGET</code> (<code>cmake/kb_port_stm32_hal.cmake</code>): build the port against the application's own HAL
+  target (a BSP's vendored STM32Cube tree) instead of fetching one, so an image links one HAL; the port adds only its
+  family and core defines.</li>
 <li><code>TimerCut</code> (<code>pwm.hpp</code>, <code>src/pwm.cpp</code>, <code>src/boundary/timer.cpp</code>): a register-only cut of one PWM channel with the
   shape of kb-core's <code>kb::runtime::StopLine</code> (<code>kRegisterLevel</code>, <code>Cut()</code>, <code>ReadBack()</code>). <code>Cut()</code> writes the compare
   register to 0 and then the update event (two writes, no read-modify-write, no HAL call, no lock, no wait), so it
