@@ -157,7 +157,7 @@ Deadline I2cController::deadlineOf(kb::Milliseconds budget) const noexcept {
 
 // One millisecond of the SCL release wait: a spin before the scheduler (no RTOS call), else an
 // RTOS sleep counted on the deadline.
-void I2cController::waitSclMs(BusyWait& wait, Deadline& deadline) noexcept {
+void I2cController::waitSclMs(BusyWait& wait, Deadline& deadline) const noexcept {
   if (config_.before_scheduler) {
     wait.WaitUs(kb::Microseconds{kUsPerMs});
   } else {

@@ -182,7 +182,7 @@ private:
   [[nodiscard]] bool configValid() const noexcept;
   [[nodiscard]] uint32_t timingRegister(bool& ok) const noexcept;
   [[nodiscard]] Deadline deadlineOf(kb::Milliseconds budget) const noexcept;
-  void waitSclMs(BusyWait& wait, Deadline& deadline) noexcept;
+  void waitSclMs(BusyWait& wait, Deadline& deadline) const noexcept;
 
   I2cConfig config_;
   kb::rtos::Mutex mutex_;

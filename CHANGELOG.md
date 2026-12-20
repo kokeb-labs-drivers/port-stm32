@@ -12,6 +12,8 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
   caller), waits poll the completion flag bounded by the poll cap and the DWT (never by RTOS sleeps), and the bus
   recovery waits for SCL by spinning; the controller is released before the scheduler starts and a later controller
   takes the instance again. Host test in `tests/test_i2c.cpp`. Not verified on a target.
+- `KB_PORT_STM32_BOUNDARY_EXCLUDE`: boundary files not built because the application's HAL configuration leaves
+  their module out (for example `adc;can`); that peripheral's classes are then not usable in the image.
 - `KB_PORT_STM32_HAL_TARGET` (`cmake/kb_port_stm32_hal.cmake`): build the port against the application's own HAL
   target (a BSP's vendored STM32Cube tree) instead of fetching one, so an image links one HAL; the port adds only its
   family and core defines.

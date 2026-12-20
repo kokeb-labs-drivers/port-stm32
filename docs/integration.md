@@ -93,6 +93,11 @@ the HAL modules the port uses (`hal`, `hal_cortex`, `hal_rcc`, `hal_gpio`, `hal_
 `cmake/kb_port_stm32_hal.cmake`) and carry the device macro, `USE_HAL_DRIVER` and the HAL configuration's include
 folder; the port adds `KB_PORT_STM32_<family>` and, on a dual-core H7, `CORE_CM7`.
 
+A BSP's HAL configuration enables only the modules its board uses. A boundary file whose module is left out (an ADC
+or FDCAN the board does not have) cannot compile against it: name its component in `KB_PORT_STM32_BOUNDARY_EXCLUDE`
+(for example `adc;can`) and the port does not build it. That peripheral's classes are then not usable in the image;
+a call to one fails at link time, never at run time.
+
 ## Caches and DMA (H7)
 
 Interrupt-driven transfers are CPU copies: they need no cache maintenance, and caller buffers may be anywhere the CPU

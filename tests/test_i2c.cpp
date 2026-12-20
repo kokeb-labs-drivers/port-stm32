@@ -473,8 +473,10 @@ KB_TEST("i2c: before the scheduler: no RTOS object or lock, transfers and recove
   KB_CHECK(bus.LastFailure() == I2cFailure::Timeout);
   fake::Stall("I2C", false);
   KB_CHECK_EQ(bus.Write(kDev, tx), Status::Ok);
-  // The recovery waits for a late SCL by spinning, then clocks the bus.
-  fake::ForceLevelFor(kPortB, 8, 0, 50U);
+  // The recovery waits for a late SCL by spinning (1 ms per read, inside the release window), then
+  // clocks the bus.
+  fake::SetTickStep(1U);
+  fake::ForceLevelFor(kPortB, 8, 0, 2U);
   fake::ForceLevelFor(kPortB, 9, 0, 3U);
   KB_CHECK_EQ(bus.RecoverBus(), Status::Ok);
   KB_CHECK_EQ(bus.Stats().scl_held, 0U);
