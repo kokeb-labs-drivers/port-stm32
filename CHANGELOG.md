@@ -7,6 +7,14 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
 
 ### Added
 
+- `I2cConfig::before_scheduler`: an `I2cController` for early boot, before the RTOS scheduler starts (a power IC
+  checked before the clocks are raised). `EnsureReady()` creates no `kb::rtos` object, transfers take no lock (one
+  caller), waits poll the completion flag bounded by the poll cap and the DWT (never by RTOS sleeps), and the bus
+  recovery waits for SCL by spinning; the controller is released before the scheduler starts and a later controller
+  takes the instance again. Host test in `tests/test_i2c.cpp`. Not verified on a target.
+- `KB_PORT_STM32_HAL_TARGET` (`cmake/kb_port_stm32_hal.cmake`): build the port against the application's own HAL
+  target (a BSP's vendored STM32Cube tree) instead of fetching one, so an image links one HAL; the port adds only its
+  family and core defines.
 - `TimerCut` (`pwm.hpp`, `src/pwm.cpp`, `src/boundary/timer.cpp`): a register-only cut of one PWM channel with the
   shape of kb-core's `kb::runtime::StopLine` (`kRegisterLevel`, `Cut()`, `ReadBack()`). `Cut()` writes the compare
   register to 0 and then the update event (two writes, no read-modify-write, no HAL call, no lock, no wait), so it

@@ -22,6 +22,8 @@ set(KB_PORT_STM32_VECTORS_EXCLUDE "" CACHE STRING
 set(KB_PORT_STM32_DEVICE "" CACHE STRING "CMSIS device macro, e.g. STM32G474xx (empty: off target)")
 set(KB_PORT_STM32_CORE "" CACHE STRING "cm7 (cm4 comes later): the core of a dual-core STM32H745, H747, H755 or H757; empty on other devices")
 set(KB_PORT_STM32_HAL_CONF_DIR "" CACHE PATH "Folder of the application's stm32<family>xx_hal_conf.h")
+set(KB_PORT_STM32_HAL_TARGET "" CACHE STRING
+    "Optional: the application's HAL library target (one HAL per image; cmake/kb_port_stm32_hal.cmake)")
 
 # One source per public header (src/<stem>.cpp; tools/check_layout.py checks it).
 set(KB_PORT_STM32_LOGIC_SOURCES

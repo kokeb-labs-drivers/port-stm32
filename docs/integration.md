@@ -76,6 +76,23 @@ first task), never from a static constructor: an RTOS object created before the 
 raised until the scheduler starts, which stops the HAL time base. The example under `EXAMPLE_RTOS=FREERTOS` does
 this.
 
+A board that must reach a device before the scheduler runs (for example a power IC checked before the clocks are
+raised) sets `I2cConfig::before_scheduler` on an `I2cController` used only there. That controller creates no
+`kb::rtos` object and takes no lock, its waits poll the completion flag bounded by the DWT cycle counter and the poll
+cap, and its bus recovery spins instead of sleeping. One context uses it; it is `Release()`d before the scheduler
+starts, and the controller the application makes afterwards (without the flag) takes the instance again. The I2C
+vectors must be served (by the port's vector file, or by the application calling `HandleI2cIrq()`) and the interrupt
+must be unmasked: before any RTOS call BASEPRI is 0.
+
+## One HAL per image
+
+By default the port fetches the STM32Cube HAL and CMSIS at pinned commits ([SOUP](soup.md)). An application whose
+BSP already vendors a HAL (pinned in its own `vendor.lock`) sets `KB_PORT_STM32_HAL_TARGET` to that library target:
+the port then fetches nothing and links it, so the image holds one HAL, at the BSP's version. The target must build
+the HAL modules the port uses (`hal`, `hal_cortex`, `hal_rcc`, `hal_gpio`, `hal_dma`, `hal_i2c`, ... as listed in
+`cmake/kb_port_stm32_hal.cmake`) and carry the device macro, `USE_HAL_DRIVER` and the HAL configuration's include
+folder; the port adds `KB_PORT_STM32_<family>` and, on a dual-core H7, `CORE_CM7`.
+
 ## Caches and DMA (H7)
 
 Interrupt-driven transfers are CPU copies: they need no cache maintenance, and caller buffers may be anywhere the CPU
