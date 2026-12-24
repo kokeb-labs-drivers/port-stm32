@@ -33,7 +33,7 @@ against the port's real classes through the adapter rigs of `tests/dma_model/por
 | `test_timer_cut.cpp` | `TimerCut`: the two register writes with no HAL call, the idle-high refusal, the unlatched behaviour, the pad read-back, the `StopLine` shape (`tests/stop_line_concept.hpp` mirrors kb-core's concept until the pin vendors the runtime part) |
 | `kb_port_stm32_compile_fail_*` | Misuse is a compile error: a `*Ref` of the wrong contract, a copied controller, an output pin as an input, a DTCM buffer for DMA1, a stream priority outside the implemented bits, an engine that is not DMA1/2, a driver frame above the staging buffers, an ADC frame that is not 16-bit samples |
 | `kb_port_stm32_header_checks` | Each public header compiles on its own as ISO C++20 with the strict flags |
-| `fuzz_can_rx_*_replay` | The fuzz target of `tests/fuzz` over its seed corpora: received CAN frames through the FIFO, the interrupt, the ring and `Receive()`, on FDCAN and on bxCAN |
+| `fuzz_replay_can_rx_*` | The fuzz target of `tests/fuzz` over its seed corpora: received CAN frames through the FIFO, the interrupt, the ring and `Receive()`, on FDCAN and on bxCAN |
 | `static_assert`s in `port.hpp`, beside each type and in the tests | Each type satisfies its concepts and converts to its `*Ref`; `Cycles()` and `CompareFor()` at compile time |
 
 ```bash
