@@ -1488,6 +1488,10 @@ against the port's real classes through the adapter rigs of <code>tests/dma_mode
 <td>Each public header compiles on its own as ISO C++20 with the strict flags</td>
 </tr>
 <tr>
+<td><code>fuzz_replay_can_rx_*</code></td>
+<td>The fuzz target of <code>tests/fuzz</code> over its seed corpora: received CAN frames through the FIFO, the interrupt, the ring and <code>Receive()</code>, on FDCAN and on bxCAN</td>
+</tr>
+<tr>
 <td><code>static_assert</code>s in <code>port.hpp</code>, beside each type and in the tests</td>
 <td>Each type satisfies its concepts and converts to its <code>*Ref</code>; <code>Cycles()</code> and <code>CompareFor()</code> at compile time</td>
 </tr>
@@ -1499,7 +1503,8 @@ against the port's real classes through the adapter rigs of <code>tests/dma_mode
 <p><code>tools/preflight.sh</code> runs what CI runs, before a push: the kb-core copy check, clang-format 20, the tests with Clang
 (strict flags) and GCC at -O2, ASan and UBSan, coverage at the high level's limits (lines 85 %, branches 75 %),
 lizard (CCN 15, 60 lines, 6 parameters), clang-tidy 20, <code>misra_lint --strict</code>, the handbook check, the layering
-check and the platform-free build. clang-tidy's configuration is checked with <code>--verify-config</code>, and a clang-tidy
+check and the platform-free build. Not in the pre-flight: MC/DC (GCC 14), fuzzing, mutation testing and
+<code>tools/arm_checks.sh</code>. clang-tidy's configuration is checked with <code>--verify-config</code>, and a clang-tidy
 that reports a configuration error fails the step (the host job's clang-tidy 18 once rejected a key and reported
 nothing). The MISRA scan runs in the ci-tools MISRA image; the firmware builds need the Arm GNU toolchain.</p>
 <p>The firmware builds run <code>tools/check_vectors.cmake</code> after each link: every vector of the port's vector object and
@@ -1507,7 +1512,7 @@ every HAL callback of the port's library must be a strong symbol of the firmware
 on the firmware before this check existed, it reports every vector as weak.</p>
 <h2 id="ci">CI<a class="headerlink" href="#ci" title="Permanent link">&para;</a></h2>
 <p>Every check is a caller of a <code>kokeb-labs/ci-tools</code> reusable workflow at <code>@v1</code>, joined by one gate
-(<code>CI gate / gate</code>).</p>
+(<code>CI gate / gate</code>). No ThreadSanitizer job: no host test of this port starts a thread.</p>
 <table>
 <thead>
 <tr>
@@ -1525,7 +1530,7 @@ on the firmware before this check existed, it reports every vector as weak.</p>
 <tr>
 <td><code>ci-quality.yml</code></td>
 <td><code>ru-host-quality</code></td>
-<td>Coverage, sanitizers and complexity at level high</td>
+<td>Coverage, sanitizers and complexity at level high, MC/DC gated at 84 % (measured 84.3 %), and libFuzzer with ASan and UBSan on <code>tests/fuzz</code> (120 s per target)</td>
 </tr>
 <tr>
 <td><code>ci-misra.yml</code></td>
@@ -1551,6 +1556,21 @@ on the firmware before this check existed, it reports every vector as weak.</p>
 <td><code>ci-layering.yml</code></td>
 <td><code>ru-layering</code></td>
 <td>HAL headers only in boundary files, the poison build of the platform-free code</td>
+</tr>
+<tr>
+<td><code>ci-mutation.yml</code></td>
+<td><code>ru-mutation</code></td>
+<td>Mutation testing of <code>inc/</code> and <code>src/</code>, report only: changed lines on a pull request, everything on <code>main</code> and tags</td>
+</tr>
+<tr>
+<td><code>ci-sbom.yml</code></td>
+<td>own job</td>
+<td>The SPDX 2.3 SBOM of the release assets with the vendored kb-core and the pinned HAL, CMSIS and FreeRTOS commits (<code>tools/sbom_vendored.py</code>), kept as an artifact</td>
+</tr>
+<tr>
+<td><code>ci-target-checks.yml</code></td>
+<td>own job</td>
+<td><code>tools/arm_checks.sh</code>: the G4 and H7 firmware reproduces byte for byte; size, static RAM, stack-frame and no-heap budgets of the port's objects for G4, F4, L4 and H7 (<code>tools/size_budgets.json</code>)</td>
 </tr>
 <tr>
 <td><code>ci-docs.yml</code></td>
