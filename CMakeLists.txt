@@ -16,6 +16,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(KB_PORT_STM32_BUILD_TESTS "Build the host tests against the HAL fakes" OFF)
+option(KB_PORT_STM32_BUILD_FUZZERS "With the tests, build the libFuzzer targets of tests/fuzz (Clang)" OFF)
 option(KB_PORT_STM32_VECTORS "Define the interrupt vectors the port serves (USART, EXTI, TIM2/TIM5, I2C, SPI, ADC, CAN)" ON)
 set(KB_PORT_STM32_VECTORS_EXCLUDE "" CACHE STRING
     "Vectors the application keeps for itself, e.g. USART1_IRQHandler;EXTI15_10_IRQHandler (docs/integration.md)")
@@ -134,6 +135,13 @@ if(KB_PORT_STM32_DEVICE)
   # over the fakes has every warning).
   set_source_files_properties(${_kb_port_logic} PROPERTIES COMPILE_OPTIONS "${KB_PORT_STM32_STRICT_FLAGS}")
   target_compile_options(kb_port_stm32 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions;-fno-rtti>" -Wall -Wextra -Werror)
+  # For the stack budgets (tools/arm_checks.sh): one .su file beside each object of the port.
+  if(KB_PORT_STM32_STACK_USAGE)
+    target_compile_options(kb_port_stm32 PRIVATE -fstack-usage)
+    if(TARGET kb_port_stm32_vectors)
+      target_compile_options(kb_port_stm32_vectors PRIVATE -fstack-usage)
+    endif()
+  endif()
 else()
   add_library(kb::port_stm32 ALIAS kb_port_stm32_api)
 endif()
