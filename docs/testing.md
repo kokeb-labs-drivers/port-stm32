@@ -33,6 +33,7 @@ against the port's real classes through the adapter rigs of `tests/dma_model/por
 | `test_timer_cut.cpp` | `TimerCut`: the two register writes with no HAL call, the idle-high refusal, the unlatched behaviour, the pad read-back, the `StopLine` shape (`tests/stop_line_concept.hpp` mirrors kb-core's concept until the pin vendors the runtime part) |
 | `kb_port_stm32_compile_fail_*` | Misuse is a compile error: a `*Ref` of the wrong contract, a copied controller, an output pin as an input, a DTCM buffer for DMA1, a stream priority outside the implemented bits, an engine that is not DMA1/2, a driver frame above the staging buffers, an ADC frame that is not 16-bit samples |
 | `kb_port_stm32_header_checks` | Each public header compiles on its own as ISO C++20 with the strict flags |
+| `fuzz_replay_can_rx_*` | The fuzz target of `tests/fuzz` over its seed corpora: received CAN frames through the FIFO, the interrupt, the ring and `Receive()`, on FDCAN and on bxCAN |
 | `static_assert`s in `port.hpp`, beside each type and in the tests | Each type satisfies its concepts and converts to its `*Ref`; `Cycles()` and `CompareFor()` at compile time |
 
 ```bash
@@ -44,7 +45,8 @@ cmake -S . -B build -G Ninja -DKB_PORT_STM32_BUILD_TESTS=ON && cmake --build bui
 `tools/preflight.sh` runs what CI runs, before a push: the kb-core copy check, clang-format 20, the tests with Clang
 (strict flags) and GCC at -O2, ASan and UBSan, coverage at the high level's limits (lines 85 %, branches 75 %),
 lizard (CCN 15, 60 lines, 6 parameters), clang-tidy 20, `misra_lint --strict`, the handbook check, the layering
-check and the platform-free build. clang-tidy's configuration is checked with `--verify-config`, and a clang-tidy
+check and the platform-free build. Not in the pre-flight: MC/DC (GCC 14), fuzzing, mutation testing and
+`tools/arm_checks.sh`. clang-tidy's configuration is checked with `--verify-config`, and a clang-tidy
 that reports a configuration error fails the step (the host job's clang-tidy 18 once rejected a key and reported
 nothing). The MISRA scan runs in the ci-tools MISRA image; the firmware builds need the Arm GNU toolchain.
 
@@ -55,17 +57,20 @@ on the firmware before this check existed, it reports every vector as weak.
 ## CI
 
 Every check is a caller of a `kokeb-labs/ci-tools` reusable workflow at `@v1`, joined by one gate
-(`CI gate / gate`).
+(`CI gate / gate`). No ThreadSanitizer job: no host test of this port starts a thread.
 
 | Caller | Reusable workflow | What |
 | --- | --- | --- |
 | `ci-host.yml` | `ru-host-ci` | GCC and Clang builds, the tests, clang-tidy 18 and cppcheck over `inc/` and `src/`, failing on findings |
-| `ci-quality.yml` | `ru-host-quality` | Coverage, sanitizers and complexity at level high |
+| `ci-quality.yml` | `ru-host-quality` | Coverage, sanitizers and complexity at level high, MC/DC gated at 84 % (measured 84.3 %), and libFuzzer with ASan and UBSan on `tests/fuzz` (120 s per target) |
 | `ci-misra.yml` | `ru-misra` | MISRA C++:2023 and the KB-CPP20 profile, host and Cortex-M traced builds, the boundary files' records |
 | `ci-cpp-lint.yml` | `ru-cpp-lint` | clang-format 20 and clang-tidy 20 |
 | `ci-cross-build.yml` | `ru-cross-build` | The platform-free logic for Cortex-M0+, M4F and M7F |
 | `ci-cmake-matrix.yml` | `ru-cmake-matrix` | `port_selftest.elf` compiled and linked against the pinned HAL for G4, H7, F4 and L4 (bare metal) and for G4 under FreeRTOS, each with the vector check |
 | `ci-layering.yml` | `ru-layering` | HAL headers only in boundary files, the poison build of the platform-free code |
+| `ci-mutation.yml` | `ru-mutation` | Mutation testing of `inc/` and `src/`, report only: changed lines on a pull request, everything on `main` and tags |
+| `ci-sbom.yml` | own job | The SPDX 2.3 SBOM of the release assets with the vendored kb-core and the pinned HAL, CMSIS and FreeRTOS commits (`tools/sbom_vendored.py`), kept as an artifact |
+| `ci-target-checks.yml` | own job | `tools/arm_checks.sh`: the G4 and H7 firmware reproduces byte for byte; size, static RAM, stack-frame and no-heap budgets of the port's objects for G4, F4, L4 and H7 (`tools/size_budgets.json`) |
 | `ci-docs.yml` | `ru-mkdocs-publish` | The strict site build and its checks |
 | `ci-handbook.yml` | `ru-handbook-check` | The handbook's rules for a library at level high |
 | `ci-dco.yml` | `dco` | Every commit of a pull request is signed off |

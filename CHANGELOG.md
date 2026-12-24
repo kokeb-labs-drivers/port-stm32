@@ -5,6 +5,13 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
 
 ## [Unreleased]
 
+### Added
+
+- CI quality gates: an SPDX SBOM with the vendored kb-core and the pinned HAL, CMSIS and FreeRTOS commits;
+  mutation testing (report only); a libFuzzer target for the CAN receive path on FDCAN and bxCAN (`tests/fuzz`,
+  replayed by CTest); MC/DC gated at 84 %; a reproducible-build check of the G4 and H7 firmware and size,
+  stack-frame and no-heap budgets of the port's objects (`tools/arm_checks.sh`, `KB_PORT_STM32_STACK_USAGE`).
+
 ## [0.1.0-rc.2] - 2026-12-19
 
 Second release candidate: DMA, the IWDG watchdog, the interrupt-mask pair, an I2C mode for use before the
