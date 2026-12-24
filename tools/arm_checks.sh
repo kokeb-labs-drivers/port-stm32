@@ -38,10 +38,12 @@ objects() { # objects <build folder>: the port's object folders
 outputs() { # outputs <build folder> <out folder>: the files compared
   mkdir -p "$2/objects"
   cp "$1/port_selftest.elf" "$2/"
-  local d
-  while read -r d; do
-    find "$d" -name '*.obj' -exec cp {} "$2/objects/" \;
-  done < <(objects "$1")
+  # Relative paths kept: src/ and src/boundary/ hold files of the same name.
+  (cd "$1/kb_port_stm32" && find . -name '*.obj' -path '*kb_port_stm32*.dir/*' -print0) |
+    while IFS= read -r -d '' f; do
+      mkdir -p "$2/objects/$(dirname "$f")"
+      cp "$1/kb_port_stm32/$f" "$2/objects/$f"
+    done
 }
 
 for board in g4 h7; do
@@ -52,7 +54,7 @@ for board in g4 h7; do
   outputs "$a/build" "$work/$board/out1"
   outputs "$b/build" "$work/$board/out2"
   count="$(find "$work/$board/out1" -type f | wc -l)"
-  [ "$count" -ge 20 ] || { echo "error: only $count files to compare"; exit 1; }
+  [ "$count" -ge 34 ] || { echo "error: only $count files to compare"; exit 1; }
   if ! diff -r "$work/$board/out1" "$work/$board/out2"; then echo "FAIL: the two builds differ (files above)"; exit 1; fi
   (cd "$work/$board/out1" && sha256sum port_selftest.elf)
   echo "PASS reproducible ($board): $count files are byte for byte equal"
