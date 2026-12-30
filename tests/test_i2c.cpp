@@ -486,3 +486,121 @@ KB_TEST("i2c: before the scheduler: no RTOS object or lock, transfers and recove
   KB_CHECK_EQ(later.EnsureReady(), Status::Ok);
   KB_CHECK_EQ(later.Write(kDev, tx), Status::Ok);
 }
+
+namespace {
+// UM10204 table 10: the minimum low, high and data set-up times and the maximum
+// rise and fall times of standard mode, fast mode and fast-mode plus, in
+// nanoseconds.
+struct SpecTimes {
+  uint64_t low, high, setup, rise, fall;
+};
+constexpr SpecTimes SpecOf(uint32_t bus) {
+  if (bus <= 100000U) {
+    return {4700U, 4000U, 250U, 1000U, 300U};
+  }
+  if (bus <= 400000U) {
+    return {1300U, 600U, 100U, 300U, 300U};
+  }
+  return {500U, 260U, 50U, 120U, 120U};
+}
+
+// Whether `n` prescaled ticks cover `ns`, without rounding.
+constexpr bool Covers(uint64_t n, uint64_t presc, uint64_t kernel, uint64_t ns) {
+  return (n * (presc + 1U) * 1000000000ULL) >= (ns * kernel);
+}
+// The fewest prescaled ticks that cover `ns`.
+constexpr uint64_t Ticks(uint64_t presc, uint64_t kernel, uint64_t ns) {
+  uint64_t n = 0U;
+  while (!Covers(n, presc, kernel, ns)) {
+    ++n;
+  }
+  return n;
+}
+// Whether prescaler `p` can hold the specification's times in the field widths
+// of RM0440 (SCLDEL and SDADEL 4 bits, SCLL and SCLH 8 bits, each but SDADEL
+// counting from one).
+constexpr bool Feasible(uint64_t p, uint32_t kernel, uint32_t bus) {
+  const SpecTimes s = SpecOf(bus);
+  const uint64_t scldel = Ticks(p, kernel, s.rise + s.setup);
+  const uint64_t sdadel = Ticks(p, kernel, s.fall);
+  const uint64_t low = Ticks(p, kernel, s.low);
+  const uint64_t high = Ticks(p, kernel, s.high);
+  const uint64_t period = kernel / ((p + 1U) * bus);
+  if ((scldel < 1U) || (scldel > 16U) || (sdadel > 15U) || (period < (low + high))) {
+    return false;
+  }
+  const uint64_t scll = low + ((period - low - high) / 2U);
+  return (scll <= 256U) && ((period - scll) <= 256U);
+}
+} // namespace
+
+KB_TEST("i2c timing: the smallest prescaler that fits, with every field at its "
+        "minimum or split") {
+  const std::array<uint32_t, 10> kernels{4000000U,  8000000U,  16000000U,  32000000U,  42000000U,
+                                         48000000U, 64000000U, 170000000U, 240000000U, 550000000U};
+  const std::array<uint32_t, 9> buses{10000U,  50000U,  99999U,  100000U, 100001U,
+                                      250000U, 400000U, 400001U, 1000000U};
+  for (const uint32_t kernel : kernels) {
+    for (const uint32_t bus : buses) {
+      uint32_t first = 16U; // PRESC is 4 bits
+      for (uint32_t p = 0U; (p < 16U) && (first == 16U); ++p) {
+        first = Feasible(p, kernel, bus) ? p : first;
+      }
+      bool ok = false;
+      const stm::I2cTiming t = stm::ComputeI2cTiming(kernel, bus, ok);
+      KB_CHECK_EQ(ok, (first < 16U) && (kernel >= (4U * bus)));
+      if (!ok) {
+        continue;
+      }
+      const SpecTimes s = SpecOf(bus);
+      KB_CHECK_EQ(t.presc, first);
+      KB_CHECK_EQ(uint64_t{t.scldel} + 1U, Ticks(first, kernel, s.rise + s.setup));
+      KB_CHECK_EQ(uint64_t{t.sdadel}, Ticks(first, kernel, s.fall));
+      const uint64_t period = kernel / ((first + 1U) * uint64_t{bus});
+      KB_CHECK_EQ(uint64_t{t.scll} + 1U + t.sclh + 1U, period);
+      const uint64_t spare = period - Ticks(first, kernel, s.low) - Ticks(first, kernel, s.high);
+      KB_CHECK_EQ(uint64_t{t.scll} + 1U, Ticks(first, kernel, s.low) + (spare / 2U));
+    }
+  }
+}
+
+KB_TEST("i2c: the first and last value of each argument range is accepted") {
+  Fresh();
+  fake::I2cPresent(stm::kI2cFirstAddress, true);
+  fake::I2cPresent(stm::kI2cLastAddress, true);
+  stm::I2cConfig c = Config();
+  c.clock_hz = 10000U;
+  stm::I2cController bus{c};
+  KB_REQUIRE(bus.EnsureReady() == Status::Ok);
+  const std::array<uint8_t, 1> tx{0U};
+  KB_CHECK_EQ(bus.Write(stm::kI2cFirstAddress, tx), Status::Ok);
+  KB_CHECK_EQ(bus.Write(stm::kI2cLastAddress, tx), Status::Ok);
+  static std::array<uint8_t, 0xFFFFU> longest{}; // the HAL's uint16_t length, to the byte
+  KB_CHECK_EQ(bus.Write(stm::kI2cFirstAddress, longest), Status::Ok);
+  KB_CHECK_EQ(bus.Read(stm::kI2cFirstAddress, longest), Status::Ok);
+}
+
+KB_TEST("i2c: recovery sends nine clocks while SDA stays low, none otherwise, "
+        "then a STOP") {
+  Fresh();
+  stm::I2cController bus{Config()};
+  KB_REQUIRE(bus.EnsureReady() == Status::Ok);
+  const auto writes = [&bus](Status expected) {
+    const uint32_t before = fake::Calls("HAL_GPIO_WritePin");
+    KB_CHECK_EQ(bus.RecoverBus(), expected);
+    return fake::Calls("HAL_GPIO_WritePin") - before;
+  };
+  fake::ForceLevel(kPortB, 8, 1);
+  fake::ForceLevel(kPortB, 9, 1);
+  const uint32_t idle = writes(Status::Ok); // releasing the lines and the STOP only
+  fake::ForceLevel(kPortB, 9, 0);
+  KB_CHECK_EQ(writes(Status::BusError),
+              idle + 18U); // nine clocks, low then high
+  KB_CHECK_EQ(fake::Driven(kPortB, 8), 1);
+  KB_CHECK_EQ(fake::Driven(kPortB, 9), 1);
+  KB_CHECK_EQ(bus.Stats().scl_held, 0U);
+  fake::ForceLevel(kPortB, 9, 1);
+  fake::ForceLevel(kPortB, 8, 0); // SCL held low: nothing can be clocked
+  KB_CHECK_EQ(writes(Status::BusError), idle);
+  KB_CHECK_EQ(bus.Stats().scl_held, 1U);
+}
