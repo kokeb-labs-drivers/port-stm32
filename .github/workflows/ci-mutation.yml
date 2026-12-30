@@ -1,6 +1,6 @@
 ---
 # Mutation testing of the port's headers and sources: one generated edit at a time (ci-tools ru-mutation, pinned to
-# the commit of v1.33.0), each built and tested with ctest; a mutant no test kills is a guard no test checks. Report
+# the commit of v1.35.0), each built and tested with ctest; a mutant no test kills is a guard no test checks. Report
 # only (`enforce: false`): the survivors are annotations and the report artifact, and no run fails on them. A pull
 # request mutates only the lines it changes; a push to main or a tag mutates everything.
 name: Mutation
@@ -25,7 +25,7 @@ permissions:
 jobs:
   mutation:
     name: Mutation testing
-    uses: kokeb-labs/ci-tools/.github/workflows/ru-mutation.yml@6e1a2c05bdfca17691e7f8ae9861b75cada52d9e  # v1.33.0
+    uses: kokeb-labs/ci-tools/.github/workflows/ru-mutation.yml@d89b12c69f502dfe852ee4d14af04e8cfded9c78  # v1.35.0
     permissions:
       contents: read
     with:

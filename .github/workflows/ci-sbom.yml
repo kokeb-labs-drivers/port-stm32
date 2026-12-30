@@ -1,6 +1,6 @@
 ---
 # The release's SBOM, built and checked on every run: the SPDX 2.3 document of ci-tools tools/release_assets (the
-# script ru-release-firmware runs on a tag, pinned to the commit of ci-tools v1.33.0), built on a local throwaway
+# script ru-release-firmware runs on a tag, pinned to the commit of ci-tools v1.35.0), built on a local throwaway
 # tag, with the dependencies it cannot see added by tools/sbom_vendored.py. Nothing is pushed or published.
 name: SBOM
 
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: kokeb-labs/ci-tools
-          ref: 6e1a2c05bdfca17691e7f8ae9861b75cada52d9e  # v1.33.0
+          ref: d89b12c69f502dfe852ee4d14af04e8cfded9c78  # v1.35.0
           path: .release-assets
           sparse-checkout: tools/release_assets
           persist-credentials: false

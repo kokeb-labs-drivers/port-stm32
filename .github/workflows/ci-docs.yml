@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   docs:
-    uses: kokeb-labs/ci-tools/.github/workflows/ru-mkdocs-publish.yml@5fa8e5f4ef6012ada6862f0a0d697ad7c4fff5e2 # v1
+    uses: kokeb-labs/ci-tools/.github/workflows/ru-mkdocs-publish.yml@d89b12c69f502dfe852ee4d14af04e8cfded9c78  # v1.35.0
     permissions:
       contents: write  # push to the gh-pages deployment branch
     with:
