@@ -496,12 +496,12 @@ struct SpecTimes {
 };
 constexpr SpecTimes SpecOf(uint32_t bus) {
   if (bus <= 100000U) {
-    return {4700U, 4000U, 250U, 1000U, 300U};
+    return {.low = 4700U, .high = 4000U, .setup = 250U, .rise = 1000U, .fall = 300U};
   }
   if (bus <= 400000U) {
-    return {1300U, 600U, 100U, 300U, 300U};
+    return {.low = 1300U, .high = 600U, .setup = 100U, .rise = 300U, .fall = 300U};
   }
-  return {500U, 260U, 50U, 120U, 120U};
+  return {.low = 500U, .high = 260U, .setup = 50U, .rise = 120U, .fall = 120U};
 }
 
 // Whether `n` prescaled ticks cover `ns`, without rounding.

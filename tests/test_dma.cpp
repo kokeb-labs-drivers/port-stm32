@@ -394,7 +394,8 @@ KB_TEST("dma: the last priority and item count are accepted; a new stream "
   low.notify = d::Notify::None; // no RTOS call from the interrupt: the whole
                                 // NVIC range is open
   low.irq_priority = 15U;
-  stm::DmaStream s{low, kRxEnd, stm::DmaStreamLimits{65535U, 0U}};
+  stm::DmaStream s{low, kRxEnd,
+                   stm::DmaStreamLimits{.max_items = 65535U, .fallback_max_bytes = 0U}};
   KB_CHECK_EQ(s.EnsureReady(), Status::Ok);
   KB_CHECK_EQ(dma_model::PriorityWritten(1U, 0U), 15U);
   KB_CHECK_EQ(s.MaxBytes(), 65535U);
