@@ -22,7 +22,7 @@
         
       
       
-      <link rel="icon" href="../assets/kokeb/favicon.svg">
+      <link rel="icon" href="../assets/kokeb/favicon-2.svg">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
     
     
@@ -77,13 +77,14 @@
 
     
   <link rel="stylesheet" href="../assets/kokeb/kokeb.css"><link rel="stylesheet" href="../assets/kokeb/kb-learn.css">
+  <link rel="stylesheet" href="../assets/kokeb/brand-2.css">
 
     
       
     
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/inter-latin-wght-normal.woff2">
-  <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/kokeb/fonts.css">
-  <noscript><link rel="stylesheet" href="../assets/kokeb/fonts.css"></noscript>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/plex-sans-400.woff2">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/kokeb/fonts-2.css">
+  <noscript><link rel="stylesheet" href="../assets/kokeb/fonts-2.css"></noscript>
 
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -95,8 +96,7 @@
   
   
   
-  <meta name="theme-color" content="#0e1726" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1b2140" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0b0b0c">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Kokeb Labs">
   <meta property="og:title" content="Figures - port-stm32">
@@ -153,9 +153,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href=".." title="port-stm32" class="md-header__button md-logo" aria-label="port-stm32" data-md-component="logo">
       
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false" class="kb-mark">
-    <g transform="translate(1.28 1.28) scale(0.12000)"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#F4B942"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#0E1726" stroke="#0E1726" stroke-width="24" stroke-linejoin="round"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#D9773B"/></g>
-  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="8 28 476 476" aria-hidden="true" focusable="false" class="kb-mark"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#E8B84A"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#F0CB6E"/></svg>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -551,9 +549,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href=".." title="port-stm32" class="md-nav__button md-logo" aria-label="port-stm32" data-md-component="logo">
       
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false" class="kb-mark">
-    <g transform="translate(1.28 1.28) scale(0.12000)"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#F4B942"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#0E1726" stroke="#0E1726" stroke-width="24" stroke-linejoin="round"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#D9773B"/></g>
-  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="8 28 476 476" aria-hidden="true" focusable="false" class="kb-mark"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#E8B84A"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#F0CB6E"/></svg>
 
     </a>
     port-stm32
@@ -1362,7 +1358,7 @@ committed figure no longer matches the code. Each figure below lists the files i
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>The driver's Send call reaches the CanController, which takes its send lock and adds the frame to a free TX FIFO element (FDCAN) or mailbox (bxCAN) through HAL CAN, sleeping for the transmit-complete interrupt when none is free. The controller sends the frame to the Other node, which acknowledges it. A frame the Other node sends lands in RX FIFO 0, and the HAL CAN receive callback moves every frame into the port's ring of 32 frames at once. The driver's Receive call takes its own receive lock and the oldest frame of the ring, waiting for the receive interrupt when the ring is empty; frames lost to a full FIFO or ring are reported as Overflow by the next Receive.</p>
-<p>Drawn from: <a href="../model/can-send-receive.seq.yml"><code>docs/model/can-send-receive.seq.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/can.hpp"><code>inc/kb/port/stm32/can.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/boundary/can.cpp"><code>src/boundary/can.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/can.cpp"><code>src/can.cpp</code></a>.</p>
+<p>Drawn from: <a href="../model/can-send-receive.seq.yml"><code>docs/model/can-send-receive.seq.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/can.hpp"><code>inc/kb/port/stm32/can.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/boundary/can.cpp"><code>src/boundary/can.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/can.cpp"><code>src/can.cpp</code></a>.</p>
 </details>
 <details class="kb-figure-steps">
 <summary>Step through this figure</summary>
@@ -1394,9 +1390,9 @@ committed figure no longer matches the code. Each figure below lists the files i
 <p>Drawn from:</p>
 <ul>
 <li><a href="../model/can-send-receive.seq.yml"><code>docs/model/can-send-receive.seq.yml</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/can.hpp"><code>inc/kb/port/stm32/can.hpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/boundary/can.cpp"><code>src/boundary/can.cpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/can.cpp"><code>src/can.cpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/can.hpp"><code>inc/kb/port/stm32/can.hpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/boundary/can.cpp"><code>src/boundary/can.cpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/can.cpp"><code>src/can.cpp</code></a></li>
 </ul>
 <h2 id="one-i2c-register-read">One I2C register read<a class="headerlink" href="#one-i2c-register-read" title="Permanent link">&para;</a></h2>
 <figure class="kb-figure">
@@ -1407,7 +1403,7 @@ committed figure no longer matches the code. Each figure below lists the files i
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>The driver's WriteRead call reaches the I2cController, which takes its lock within the timeout and clears stale transfer state in the peripheral. It starts HAL_I2C_Master_Seq_Transmit_IT without a STOP; the HAL I2C interrupt handler sends START, the address with the write bit and the register bytes to the Device, and its completion callback wakes the task. The controller then starts HAL_I2C_Master_Seq_Receive_IT, which sends a repeated START and the address with the read bit, reads the reply and ends with STOP. Both phases share one timeout on the port's clock; the controller classifies the HAL status and error code, restores the handle after a failure, runs the bus recovery when SDA or SCL stays low, and returns a kb::Status to the driver.</p>
-<p>Drawn from: <a href="../model/i2c-write-read.seq.yml"><code>docs/model/i2c-write-read.seq.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/i2c.hpp"><code>inc/kb/port/stm32/i2c.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/boundary/i2c.cpp"><code>src/boundary/i2c.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/completion.cpp"><code>src/completion.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/i2c.cpp"><code>src/i2c.cpp</code></a>.</p>
+<p>Drawn from: <a href="../model/i2c-write-read.seq.yml"><code>docs/model/i2c-write-read.seq.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/i2c.hpp"><code>inc/kb/port/stm32/i2c.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/boundary/i2c.cpp"><code>src/boundary/i2c.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/completion.cpp"><code>src/completion.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/i2c.cpp"><code>src/i2c.cpp</code></a>.</p>
 </details>
 <details class="kb-figure-steps">
 <summary>Step through this figure</summary>
@@ -1441,10 +1437,10 @@ committed figure no longer matches the code. Each figure below lists the files i
 <p>Drawn from:</p>
 <ul>
 <li><a href="../model/i2c-write-read.seq.yml"><code>docs/model/i2c-write-read.seq.yml</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/i2c.hpp"><code>inc/kb/port/stm32/i2c.hpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/boundary/i2c.cpp"><code>src/boundary/i2c.cpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/completion.cpp"><code>src/completion.cpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/i2c.cpp"><code>src/i2c.cpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/i2c.hpp"><code>inc/kb/port/stm32/i2c.hpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/boundary/i2c.cpp"><code>src/boundary/i2c.cpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/completion.cpp"><code>src/completion.cpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/i2c.cpp"><code>src/i2c.cpp</code></a></li>
 </ul>
 <h2 id="contracts-on-the-stm32-port">Contracts on the STM32 port<a class="headerlink" href="#contracts-on-the-stm32-port" title="Permanent link">&para;</a></h2>
 <figure class="kb-figure">
@@ -1455,24 +1451,24 @@ committed figure no longer matches the code. Each figure below lists the files i
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>Rows are the peripherals I2C, SPI, UART, CAN, ADC, PWM, GPIO, Clock and delay, Log and Pulse output; the columns are the base contract of the peripheral and its extra contracts. Native means the contract maps onto the HAL module or core peripheral named in the cell; adapted means the port adds its own logic to meet it, such as its own UART interrupt handler and receive ring, or an SPI clock capped at the interrupt ceiling. Planned marks a contract or form kb-core has not defined yet, and n/a one that kb-core does not have.</p>
-<p>Drawn from: <a href="../model/port-contracts.matrix.yml"><code>docs/model/port-contracts.matrix.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/adc.hpp"><code>inc/kb/port/stm32/adc.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/can.hpp"><code>inc/kb/port/stm32/can.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/gpio.hpp"><code>inc/kb/port/stm32/gpio.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/i2c.hpp"><code>inc/kb/port/stm32/i2c.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/log.hpp"><code>inc/kb/port/stm32/log.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/port.hpp"><code>inc/kb/port/stm32/port.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/pwm.hpp"><code>inc/kb/port/stm32/pwm.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/spi.hpp"><code>inc/kb/port/stm32/spi.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/time.hpp"><code>inc/kb/port/stm32/time.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/uart.hpp"><code>inc/kb/port/stm32/uart.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/spi.cpp"><code>src/spi.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/uart.cpp"><code>src/uart.cpp</code></a>.</p>
+<p>Drawn from: <a href="../model/port-contracts.matrix.yml"><code>docs/model/port-contracts.matrix.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/adc.hpp"><code>inc/kb/port/stm32/adc.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/can.hpp"><code>inc/kb/port/stm32/can.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/gpio.hpp"><code>inc/kb/port/stm32/gpio.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/i2c.hpp"><code>inc/kb/port/stm32/i2c.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/log.hpp"><code>inc/kb/port/stm32/log.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/port.hpp"><code>inc/kb/port/stm32/port.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/pwm.hpp"><code>inc/kb/port/stm32/pwm.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/spi.hpp"><code>inc/kb/port/stm32/spi.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/time.hpp"><code>inc/kb/port/stm32/time.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/uart.hpp"><code>inc/kb/port/stm32/uart.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/spi.cpp"><code>src/spi.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/uart.cpp"><code>src/uart.cpp</code></a>.</p>
 </details>
 <p>Hardware description: <a href="../model/port-contracts.matrix.yml"><code>docs/model/port-contracts.matrix.yml</code></a></p>
 <p>Drawn from:</p>
 <ul>
 <li><a href="../model/port-contracts.matrix.yml"><code>docs/model/port-contracts.matrix.yml</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/adc.hpp"><code>inc/kb/port/stm32/adc.hpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/can.hpp"><code>inc/kb/port/stm32/can.hpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/gpio.hpp"><code>inc/kb/port/stm32/gpio.hpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/i2c.hpp"><code>inc/kb/port/stm32/i2c.hpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/log.hpp"><code>inc/kb/port/stm32/log.hpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/port.hpp"><code>inc/kb/port/stm32/port.hpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/pwm.hpp"><code>inc/kb/port/stm32/pwm.hpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/spi.hpp"><code>inc/kb/port/stm32/spi.hpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/time.hpp"><code>inc/kb/port/stm32/time.hpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/uart.hpp"><code>inc/kb/port/stm32/uart.hpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/spi.cpp"><code>src/spi.cpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/uart.cpp"><code>src/uart.cpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/adc.hpp"><code>inc/kb/port/stm32/adc.hpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/can.hpp"><code>inc/kb/port/stm32/can.hpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/gpio.hpp"><code>inc/kb/port/stm32/gpio.hpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/i2c.hpp"><code>inc/kb/port/stm32/i2c.hpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/log.hpp"><code>inc/kb/port/stm32/log.hpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/port.hpp"><code>inc/kb/port/stm32/port.hpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/pwm.hpp"><code>inc/kb/port/stm32/pwm.hpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/spi.hpp"><code>inc/kb/port/stm32/spi.hpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/time.hpp"><code>inc/kb/port/stm32/time.hpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/uart.hpp"><code>inc/kb/port/stm32/uart.hpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/spi.cpp"><code>src/spi.cpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/uart.cpp"><code>src/uart.cpp</code></a></li>
 </ul>
 <h2 id="one-spi-frame">One SPI frame<a class="headerlink" href="#one-spi-frame" title="Permanent link">&para;</a></h2>
 <figure class="kb-figure">
@@ -1483,7 +1479,7 @@ committed figure no longer matches the code. Each figure below lists the files i
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>The driver's Transfer call reaches the SpiDevice, which takes the bus lock within its timeout and, when another device used the bus last, initialises the HAL SPI again with its own mode and prescaler. It drives its chip select GPIO low, starts HAL_SPI_TransmitReceive_IT, and the HAL's interrupt handler clocks the bytes to the Device and reads its reply. The task sleeps on the port's Completion until the HAL's completion callback, at most the timeout per chunk, then the SpiDevice raises chip select; a timeout aborts the transfer and the peripheral is initialised again before the next frame. A kb::Status returns to the driver.</p>
-<p>Drawn from: <a href="../model/spi-transfer.seq.yml"><code>docs/model/spi-transfer.seq.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/spi.hpp"><code>inc/kb/port/stm32/spi.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/boundary/spi.cpp"><code>src/boundary/spi.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/completion.cpp"><code>src/completion.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/spi.cpp"><code>src/spi.cpp</code></a>.</p>
+<p>Drawn from: <a href="../model/spi-transfer.seq.yml"><code>docs/model/spi-transfer.seq.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/spi.hpp"><code>inc/kb/port/stm32/spi.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/boundary/spi.cpp"><code>src/boundary/spi.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/completion.cpp"><code>src/completion.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/spi.cpp"><code>src/spi.cpp</code></a>.</p>
 </details>
 <details class="kb-figure-steps">
 <summary>Step through this figure</summary>
@@ -1515,10 +1511,10 @@ committed figure no longer matches the code. Each figure below lists the files i
 <p>Drawn from:</p>
 <ul>
 <li><a href="../model/spi-transfer.seq.yml"><code>docs/model/spi-transfer.seq.yml</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/spi.hpp"><code>inc/kb/port/stm32/spi.hpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/boundary/spi.cpp"><code>src/boundary/spi.cpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/completion.cpp"><code>src/completion.cpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/spi.cpp"><code>src/spi.cpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/spi.hpp"><code>inc/kb/port/stm32/spi.hpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/boundary/spi.cpp"><code>src/boundary/spi.cpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/completion.cpp"><code>src/completion.cpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/spi.cpp"><code>src/spi.cpp</code></a></li>
 </ul>
 <h2 id="a-uart-request-and-reply">A UART request and reply<a class="headerlink" href="#a-uart-request-and-reply" title="Permanent link">&para;</a></h2>
 <figure class="kb-figure">
@@ -1529,7 +1525,7 @@ committed figure no longer matches the code. Each figure below lists the files i
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>The driver's Write call reaches the Uart, which takes its writer lock and enables the transmit-empty interrupt; the port's UART IRQ handler then sends the frame to the Device byte by byte and completes the write at the last byte, with a DE pin at transmit-complete. The driver's Read call takes the reader lock and sleeps while the ring is empty, at most its timeout. The Device's reply arrives on RX, and the UART IRQ handler puts each byte into the port's ring of 256 bytes, latches any receive error and wakes the Read, which takes what the ring holds; the count returns to the driver.</p>
-<p>Drawn from: <a href="../model/uart-write-read.seq.yml"><code>docs/model/uart-write-read.seq.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/uart.hpp"><code>inc/kb/port/stm32/uart.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/boundary/uart.cpp"><code>src/boundary/uart.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/completion.cpp"><code>src/completion.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/uart.cpp"><code>src/uart.cpp</code></a>.</p>
+<p>Drawn from: <a href="../model/uart-write-read.seq.yml"><code>docs/model/uart-write-read.seq.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/uart.hpp"><code>inc/kb/port/stm32/uart.hpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/boundary/uart.cpp"><code>src/boundary/uart.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/completion.cpp"><code>src/completion.cpp</code></a>; <a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/uart.cpp"><code>src/uart.cpp</code></a>.</p>
 </details>
 <details class="kb-figure-steps">
 <summary>Step through this figure</summary>
@@ -1562,10 +1558,10 @@ committed figure no longer matches the code. Each figure below lists the files i
 <p>Drawn from:</p>
 <ul>
 <li><a href="../model/uart-write-read.seq.yml"><code>docs/model/uart-write-read.seq.yml</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/inc/kb/port/stm32/uart.hpp"><code>inc/kb/port/stm32/uart.hpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/boundary/uart.cpp"><code>src/boundary/uart.cpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/completion.cpp"><code>src/completion.cpp</code></a></li>
-<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/e8ecfe9e6ff3dc230902f447ed2b98a95eb52bb7/src/uart.cpp"><code>src/uart.cpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/inc/kb/port/stm32/uart.hpp"><code>inc/kb/port/stm32/uart.hpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/boundary/uart.cpp"><code>src/boundary/uart.cpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/completion.cpp"><code>src/completion.cpp</code></a></li>
+<li><a href="https://github.com/kokeb-labs-drivers/port-stm32/blob/6aaf08a5d82f3ca4364696b68b3f883f435ef195/src/uart.cpp"><code>src/uart.cpp</code></a></li>
 </ul>
 
 
@@ -1719,6 +1715,11 @@ committed figure no longer matches the code. Each figure below lists the files i
         }
         return (text ? text + ": table" : "Table") + ", scrolls sideways";
       }
+      function more(w) {
+        var rest = w.scrollWidth - w.clientWidth, left = Math.abs(w.scrollLeft);
+        w.classList.toggle("kb-more-left", rest > 1 && left > 1);
+        w.classList.toggle("kb-more-right", rest > 1 && left < rest - 1);
+      }
       function scrollable() {
         var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
         for (var i = 0; i < wraps.length; i++) {
@@ -1732,6 +1733,7 @@ committed figure no longer matches the code. Each figure below lists the files i
             w.removeAttribute("role");
             w.removeAttribute("aria-label");
           }
+          more(w);
         }
       }
       var timer = 0;
@@ -1739,6 +1741,10 @@ committed figure no longer matches the code. Each figure below lists the files i
       scrollable();
       window.addEventListener("resize", later);
       window.addEventListener("load", later);
+      document.addEventListener("scroll", function (e) {
+        var w = e.target;
+        if (w.classList && w.classList.contains("md-typeset__scrollwrap")) { more(w); }
+      }, {capture: true, passive: true});
       if (window.MutationObserver) {
         new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
       }
