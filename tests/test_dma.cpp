@@ -386,3 +386,47 @@ KB_TEST("dma: a DmaTransfer refuses a direction its stream does not have and tak
   KB_CHECK(&t.Stream() == &s);
   KB_CHECK_EQ(t.Recover(buffer), Status::Ok); // a buffer the CPU owns already stays the CPU's
 }
+
+KB_TEST("dma: the last priority and item count are accepted; a new stream "
+        "reports zero") {
+  Bench b;
+  d::StreamAssignment low = kRx;
+  low.notify = d::Notify::None; // no RTOS call from the interrupt: the whole
+                                // NVIC range is open
+  low.irq_priority = 15U;
+  stm::DmaStream s{low, kRxEnd,
+                   stm::DmaStreamLimits{.max_items = 65535U, .fallback_max_bytes = 0U}};
+  KB_CHECK_EQ(s.EnsureReady(), Status::Ok);
+  KB_CHECK_EQ(dma_model::PriorityWritten(1U, 0U), 15U);
+  KB_CHECK_EQ(s.MaxBytes(), 65535U);
+  KB_CHECK_EQ(s.Health().errors, 0U);
+  KB_CHECK_EQ(s.Health().quarantined, 0U);
+  KB_CHECK(!s.Health().faulted);
+}
+
+KB_TEST("dma: each error adds to its counter; a failed transfer is not a "
+        "completion") {
+  Bench b;
+  stm::DmaStream s{kRx, kRxEnd};
+  KB_REQUIRE(s.EnsureReady() == Status::Ok);
+  for (int i = 0; i < 2; ++i) {
+    dma_model::RaiseFlags(1U, 0U,
+                          stm::kDmaFlagTransferError | stm::kDmaFlagFifoError |
+                              stm::kDmaFlagDirectError | stm::kDmaFlagHalf);
+    static_cast<void>(dma_model::Nvic());
+  }
+  KB_CHECK_EQ(s.Stats().unexpected, 2U);
+  KB_CHECK_EQ(s.Stats().transfer_errors, 2U);
+  KB_CHECK_EQ(s.Stats().direct_errors, 2U);
+  KB_CHECK_EQ(s.Stats().fifo_errors, 2U);
+  KB_CHECK_EQ(s.Stats().halves, 2U);
+  KB_CHECK_EQ(s.Health().errors,
+              4U); // transfer and direct-mode errors; a FIFO error is not one
+  KB_REQUIRE(s.Begin(b.mem, 32U, Bench::Far()) == Status::Ok);
+  b.engine.InjectError(4U, h::kFlagTransferError);
+  Ticks(20);
+  KB_CHECK_EQ(s.Poll(kb::Instant{0U}).status, Status::Fault);
+  KB_CHECK_EQ(s.Stats().completions, 0U);
+  KB_CHECK_EQ(s.Stats().quarantines, 0U); // the stop was proved
+  KB_CHECK(!s.Faulted());
+}
