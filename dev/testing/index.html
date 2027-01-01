@@ -1439,11 +1439,14 @@ port's handler while a transmit interrupt is enabled; <code>fake::Stall</code> h
 timeout and its stop-and-restore. Each variant has only the macros its family's HAL has (the F4 fake has no 7-bit
 UART word).</p>
 <p>The DMA boundary files (<code>src/boundary/dma.cpp</code>, <code>spi_dma.cpp</code>, <code>adc_stream.cpp</code>) are the exception:
-the tests link <code>tests/dma_model/dma_model.cpp</code> in their place, the same <code>sdk::</code> calls over kb-core's host
-DMA-and-cache model (the files themselves are compiled over the fakes' register declarations, not linked, so the MISRA
-scan and clang-tidy see them) (<code>kb::dma::host::Machine</code>, <code>DmaEngine</code>, <code>HwRing</code>). kb-core's conformance suite T1 to T18 runs
+the port's tests link <code>tests/dma_model/dma_model.cpp</code> in their place, the same <code>sdk::</code> calls over kb-core's host
+DMA-and-cache model (<code>kb::dma::host::Machine</code>, <code>DmaEngine</code>, <code>HwRing</code>). kb-core's conformance suite T1 to T18 runs
 against the port's real classes through the adapter rigs of <code>tests/dma_model/port_rig.hpp</code>; the result per case is in
-<a href="../dma/">DMA</a>.</p>
+<a href="../dma/">DMA</a>. The real boundary files are linked by <code>tests/dma_boundary</code>, which checks the registers and bits
+each call writes and reads. The cache maintenance and MPU code of those files is Cortex-M7 only: neither host variant
+compiles it, so no host test covers it.
+Because each variant now builds and runs these files, <code>gcovr.cfg</code> tells gcovr to count a function that the two
+families define on different lines separately.</p>
 <table>
 <thead>
 <tr>
@@ -1467,6 +1470,14 @@ against the port's real classes through the adapter rigs of <code>tests/dma_mode
 <tr>
 <td><code>test_dma.cpp</code>, <code>test_spi_dma.cpp</code>, <code>test_adc_stream.cpp</code></td>
 <td>The DMA layer: B31 (a flag with nothing in flight cleared, counted, no re-entry), B32 (NVIC priority read back), B33 (conversion count against the frame, one-shot fallback), the SPI order, errors, quarantine and recovery, the ADC stream's supervision, overrun, seqlock and start rules</td>
+</tr>
+<tr>
+<td><code>test_vectors.cpp</code></td>
+<td>Each vector of <code>src/boundary/vectors.cpp</code> reaches the instance its name says (the DMA vectors are in <code>tests/dma_boundary</code>)</td>
+</tr>
+<tr>
+<td><code>kb_port_stm32_dma_boundary_tests_g4</code>, <code>_f4</code></td>
+<td>The real DMA, SPI-by-DMA and ADC-stream boundary over fake registers: stream or channel selection, control words, flag and clear bits, NVIC lines</td>
 </tr>
 <tr>
 <td><code>test_watchdog.cpp</code></td>
