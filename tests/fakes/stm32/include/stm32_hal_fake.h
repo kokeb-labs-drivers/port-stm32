@@ -997,9 +997,9 @@ HAL_StatusTypeDef HAL_CAN_GetRxMessage(CAN_HandleTypeDef* h, uint32_t fifo,
                                        CAN_RxHeaderTypeDef* header, uint8_t* data);
 #endif
 
-/* --- DMA (declarations only: src/boundary/dma.cpp, spi_dma.cpp and adc_stream.cpp are compiled
- * over these for the MISRA scan and clang-tidy, never linked into a test; the tests link
- * tests/dma_model instead) ------ */
+/* --- DMA (src/boundary/dma.cpp, spi_dma.cpp and adc_stream.cpp are linked over these by
+ * tests/dma_boundary, which defines the registers; the port's other tests link tests/dma_model
+ * instead) ------ */
 #define __DSB() ((void)0)
 #define __HAL_RCC_DMA1_CLK_ENABLE() KB_FAKE_CLK("DMA1")
 #define __HAL_RCC_DMA2_CLK_ENABLE() KB_FAKE_CLK("DMA2")

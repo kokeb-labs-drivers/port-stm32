@@ -7,6 +7,7 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
 
 ### Added
 
+- Host tests of the real DMA, SPI-by-DMA and ADC-stream boundary (`tests/dma_boundary`) and of the vector table.
 - A weekly scan of the pinned HAL, CMSIS and FreeRTOS commits for known vulnerabilities, and `vendor.lock`, which lists
   them for it. The SBOM check compares it with the pins in `cmake/`.
 - CI quality gates: an SPDX SBOM with the vendored kb-core and the pinned HAL, CMSIS and FreeRTOS commits;
