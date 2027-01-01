@@ -20,6 +20,10 @@ of the same commit may stand in (`FETCHCONTENT_SOURCE_DIR_KB_STM32_HAL`, `..._KB
 | `STMicroelectronics/cmsis-core` | v5.9.0_20250520 | `b7487de1303e2eb77c402432e368691e9dcfb5f0` | CMSIS-Core (core_cm4.h, core_cm7.h: NVIC, DWT, ITM) |
 | `FreeRTOS/FreeRTOS-Kernel` | V11.1.0 | `dbf70559b27d39c1fdb68dfb9a32140b6a6777a0` | The example under `EXAMPLE_RTOS=FREERTOS` (`cmake/kb_port_stm32_freertos.cmake`); an application brings its own kernel |
 
+`vendor.lock` lists the same commits with the SHA-256 of their archives. The weekly vulnerability scan
+(`.github/workflows/weekly-vulnerabilities.yml`) asks about each of them and opens an issue for a known advisory. The
+SBOM job fails when `vendor.lock` and `cmake/` differ, so a new version changes both.
+
 The HAL sources are compiled as their own static library (`kb_port_stm32_hal`) with their own warnings off; their
 headers reach the port as system headers. Known anomalies the port handles:
 

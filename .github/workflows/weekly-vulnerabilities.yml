@@ -1,0 +1,17 @@
+---
+# The weekly start of the vulnerability scan. ci-tools' trigger policy allows a schedule only here, and only as this
+# bare call with these permissions (ci-tools docs/triggers.md); the scan itself gets less, see ci-vulnerabilities.yml.
+name: Weekly vulnerabilities
+
+on:
+  schedule:
+    - cron: "43 4 * * 1"  # Mondays 04:43 UTC
+
+permissions: {}
+
+jobs:
+  scan:
+    uses: ./.github/workflows/ci-vulnerabilities.yml
+    permissions:
+      contents: write
+      issues: write

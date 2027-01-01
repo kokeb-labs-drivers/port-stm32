@@ -7,6 +7,8 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
 
 ### Added
 
+- A weekly scan of the pinned HAL, CMSIS and FreeRTOS commits for known vulnerabilities, and `vendor.lock`, which lists
+  them for it. The SBOM check compares it with the pins in `cmake/`.
 - CI quality gates: an SPDX SBOM with the vendored kb-core and the pinned HAL, CMSIS and FreeRTOS commits;
   mutation testing (report only); a libFuzzer target for the CAN receive path on FDCAN and bxCAN (`tests/fuzz`,
   replayed by CTest); MC/DC gated at 84 %; a reproducible-build check of the G4 and H7 firmware and size,

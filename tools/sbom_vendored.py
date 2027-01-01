@@ -8,7 +8,8 @@
 release_assets.py lists the repository and its git submodules. This port has no submodules: kb-core is a copy in
 third_party/ (pinned by third_party/kb-core.lock), and the STM32Cube HAL, the CMSIS device
 and core headers and the FreeRTOS kernel are fetched at the commits pinned in cmake/. Each becomes a package the repository depends on,
-with its source and commit. Fails when a pin cannot be read, so the list cannot silently go empty.
+with its source and commit. Fails when a pin cannot be read, so the list cannot silently go empty, and when
+vendor.lock, which the weekly vulnerability scan reads, names other commits than cmake/.
 """
 import json
 import pathlib
@@ -36,6 +37,10 @@ def vendored() -> list[tuple[str, str, str]]:
     if not kernel:
         raise SystemExit("error: no FreeRTOS kernel pin in cmake/kb_port_stm32_freertos.cmake")
     found.append(("FreeRTOS-Kernel", "https://github.com/FreeRTOS/FreeRTOS-Kernel", kernel.group(1)))
+    lock_file = json.loads((ROOT / "vendor.lock").read_text(encoding="utf-8"))
+    locked = {(e["name"], e["commit"]) for e in lock_file["downloads"]}
+    if locked != {(name.lower(), sha) for name, _, sha in found[1:]}:
+        raise SystemExit("error: vendor.lock and the pins in cmake/ differ; update both")
     return found
 
 
