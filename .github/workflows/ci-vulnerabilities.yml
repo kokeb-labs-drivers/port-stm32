@@ -1,0 +1,16 @@
+---
+# Known vulnerabilities in the third-party source this repository pins: vendor.lock.
+# A finding opens one issue; the run fails only when the scan itself fails (ci-tools docs/ru-vulnerabilities.md).
+name: Vulnerabilities
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  scan:
+    uses: kokeb-labs/ci-tools/.github/workflows/ru-vulnerabilities.yml@e434936477c40ec3caed6a734194ca6e215d8ada  # v1.39.0
+    permissions:
+      contents: read
+      issues: write

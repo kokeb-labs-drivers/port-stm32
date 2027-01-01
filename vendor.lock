@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "downloads": [
+    {
+      "name": "stm32g4xx-hal-driver",
+      "kind": "sdk",
+      "version": "1.2.7",
+      "url": "https://github.com/STMicroelectronics/stm32g4xx-hal-driver/archive/f5929f431f9effe45fbe18f5337e4753ced9ac92.tar.gz",
+      "tag": "v1.2.7",
+      "commit": "f5929f431f9effe45fbe18f5337e4753ced9ac92",
+      "sha256": "08616f4ce3dcb3089386409b3a204c0e93ca560f5d5c180df0c1d3af729095e3",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "name": "cmsis-device-g4",
+      "kind": "sdk",
+      "version": "1.2.6",
+      "url": "https://github.com/STMicroelectronics/cmsis-device-g4/archive/25664ddc3a7624ae9627ae8c4c672073dc5b2539.tar.gz",
+      "tag": "v1.2.6",
+      "commit": "25664ddc3a7624ae9627ae8c4c672073dc5b2539",
+      "sha256": "29f1c6a51740012cb6fec5c75ec175b1aac1f1a98adc2989eff4f5f5dbb4c6b5",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "stm32h7xx-hal-driver",
+      "kind": "sdk",
+      "version": "1.11.7",
+      "url": "https://github.com/STMicroelectronics/stm32h7xx-hal-driver/archive/65e5c7e40456f4d76d79f972738a16cb3a17762c.tar.gz",
+      "tag": "v1.11.7",
+      "commit": "65e5c7e40456f4d76d79f972738a16cb3a17762c",
+      "sha256": "7e7671284043532cbe6bc3deebad1e1bb48ff5bd487abc268abe622107c99230",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "name": "cmsis-device-h7",
+      "kind": "sdk",
+      "version": "1.10.8",
+      "url": "https://github.com/STMicroelectronics/cmsis-device-h7/archive/277b283ad9ab79ea85ee42920e371b019d7defb0.tar.gz",
+      "tag": "v1.10.8",
+      "commit": "277b283ad9ab79ea85ee42920e371b019d7defb0",
+      "sha256": "29a9e511f8173baf853127b01849a15231f7c2033da708dbf177f06bba5587ee",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "stm32f4xx-hal-driver",
+      "kind": "sdk",
+      "version": "1.8.6",
+      "url": "https://github.com/STMicroelectronics/stm32f4xx-hal-driver/archive/6ef30cf0ef6cc29ad518f37b9e6de89b6b815f90.tar.gz",
+      "tag": "v1.8.6",
+      "commit": "6ef30cf0ef6cc29ad518f37b9e6de89b6b815f90",
+      "sha256": "a5259615ec1e2041e2eda26ca7063fe747aa1bddce0f56e257cfb18688ff60ec",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "name": "cmsis-device-f4",
+      "kind": "sdk",
+      "version": "2.6.11",
+      "url": "https://github.com/STMicroelectronics/cmsis-device-f4/archive/0fa0e489e053fa1ca7790bb40b4d76458f64c55d.tar.gz",
+      "tag": "v2.6.11",
+      "commit": "0fa0e489e053fa1ca7790bb40b4d76458f64c55d",
+      "sha256": "22cc5742d7cff3a2edf2e825cf7eab4008b89b5d310907493d6d07f57a22870e",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "stm32l4xx-hal-driver",
+      "kind": "sdk",
+      "version": "1.13.6",
+      "url": "https://github.com/STMicroelectronics/stm32l4xx-hal-driver/archive/047a8610c7dc0dcfdb4cd63b86cd3a2cbd3e5899.tar.gz",
+      "tag": "v1.13.6",
+      "commit": "047a8610c7dc0dcfdb4cd63b86cd3a2cbd3e5899",
+      "sha256": "1dc2a7d8c9a1fd4b3d7c0d8fb7fe108b36ba8873b2d20ae2e0371f69cb833c06",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "name": "cmsis-device-l4",
+      "kind": "sdk",
+      "version": "1.7.5",
+      "url": "https://github.com/STMicroelectronics/cmsis-device-l4/archive/dc04e41afbd7c204cd09f2fa5dd29658efbaff6c.tar.gz",
+      "tag": "v1.7.5",
+      "commit": "dc04e41afbd7c204cd09f2fa5dd29658efbaff6c",
+      "sha256": "d6421a4bb6ec22f0294d840d441054265c36f415b82fc1dd7fe1a3187fa8f2e4",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "cmsis-core",
+      "kind": "sdk",
+      "version": "5.9.0_20250520",
+      "url": "https://github.com/STMicroelectronics/cmsis-core/archive/b7487de1303e2eb77c402432e368691e9dcfb5f0.tar.gz",
+      "tag": "v5.9.0_20250520",
+      "commit": "b7487de1303e2eb77c402432e368691e9dcfb5f0",
+      "sha256": "ea3e2439d1f1c8ed54c4f7f86cb24af9d93ccceb2971d1e9eac12edf7e12f204",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "freertos-kernel",
+      "kind": "sdk",
+      "version": "11.1.0",
+      "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel/archive/dbf70559b27d39c1fdb68dfb9a32140b6a6777a0.tar.gz",
+      "tag": "V11.1.0",
+      "commit": "dbf70559b27d39c1fdb68dfb9a32140b6a6777a0",
+      "sha256": "31e570365bc3feb7fbbfa36b93cbc4e2da22f4d02801a1b1513b0f25594f1cea",
+      "license": "MIT"
+    }
+  ]
+}
