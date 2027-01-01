@@ -1457,6 +1457,9 @@ of the same commit may stand in (<code>FETCHCONTENT_SOURCE_DIR_KB_STM32_HAL</cod
 </tr>
 </tbody>
 </table>
+<p><code>vendor.lock</code> lists the same commits with the SHA-256 of their archives. The weekly vulnerability scan
+(<code>.github/workflows/weekly-vulnerabilities.yml</code>) asks about each of them and opens an issue for a known advisory. The
+SBOM job fails when <code>vendor.lock</code> and <code>cmake/</code> differ, so a new version changes both.</p>
 <p>The HAL sources are compiled as their own static library (<code>kb_port_stm32_hal</code>) with their own warnings off; their
 headers reach the port as system headers. Known anomalies the port handles:</p>
 <table>

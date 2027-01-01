@@ -1411,6 +1411,8 @@
 <h2 id="unreleased">[Unreleased]<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
+<li>A weekly scan of the pinned HAL, CMSIS and FreeRTOS commits for known vulnerabilities, and <code>vendor.lock</code>, which lists
+  them for it. The SBOM check compares it with the pins in <code>cmake/</code>.</li>
 <li>CI quality gates: an SPDX SBOM with the vendored kb-core and the pinned HAL, CMSIS and FreeRTOS commits;
   mutation testing (report only); a libFuzzer target for the CAN receive path on FDCAN and bxCAN (<code>tests/fuzz</code>,
   replayed by CTest); MC/DC gated at 84 %; a reproducible-build check of the G4 and H7 firmware and size,
