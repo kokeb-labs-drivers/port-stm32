@@ -69,6 +69,10 @@ typedef enum {
   SPI2_IRQn = 36,
   SPI3_IRQn = 51,
   SPI4_IRQn = 84,
+  SPI5_IRQn = 85,
+  SPI6_IRQn = 87,
+  UART7_IRQn = 88,
+  UART8_IRQn = 89,
   ADC1_2_IRQn = 18,
   ADC_IRQn = 118,
   ADC3_IRQn = 47,
@@ -82,6 +86,10 @@ typedef enum {
   CAN2_TX_IRQn = 63,
   CAN2_RX0_IRQn = 64,
   CAN2_SCE_IRQn = 66,
+  CAN3_TX_IRQn = 74,
+  CAN3_RX0_IRQn = 75,
+  CAN3_SCE_IRQn = 77,
+  FDCAN3_IT0_IRQn = 90,
   DMA1_Stream0_IRQn = 11,
   DMA1_Stream1_IRQn = 12,
   DMA1_Stream2_IRQn = 13,
@@ -195,6 +203,8 @@ extern GPIO_TypeDef kb_fake_gpio[11];
 #define GPIOG (&kb_fake_gpio[6])
 #if defined(KB_FAKE_STM32F4)
 #define GPIOH (&kb_fake_gpio[7])
+#define GPIOI (&kb_fake_gpio[8])
+#define GPIOJ (&kb_fake_gpio[9])
 #endif
 #define __HAL_RCC_GPIOA_CLK_ENABLE() KB_FAKE_CLK("GPIOA")
 #define __HAL_RCC_GPIOB_CLK_ENABLE() KB_FAKE_CLK("GPIOB")
@@ -204,6 +214,8 @@ extern GPIO_TypeDef kb_fake_gpio[11];
 #define __HAL_RCC_GPIOF_CLK_ENABLE() KB_FAKE_CLK("GPIOF")
 #define __HAL_RCC_GPIOG_CLK_ENABLE() KB_FAKE_CLK("GPIOG")
 #define __HAL_RCC_GPIOH_CLK_ENABLE() KB_FAKE_CLK("GPIOH")
+#define __HAL_RCC_GPIOI_CLK_ENABLE() KB_FAKE_CLK("GPIOI")
+#define __HAL_RCC_GPIOJ_CLK_ENABLE() KB_FAKE_CLK("GPIOJ")
 #define __HAL_RCC_SYSCFG_CLK_ENABLE() KB_FAKE_CLK("SYSCFG")
 typedef enum { GPIO_PIN_RESET = 0U, GPIO_PIN_SET = 1U } GPIO_PinState;
 typedef struct {
@@ -281,6 +293,15 @@ extern TIM_TypeDef kb_fake_tim[21];
 #define __HAL_RCC_TIM15_CLK_ENABLE() KB_FAKE_CLK("TIM15")
 #define __HAL_RCC_TIM16_CLK_ENABLE() KB_FAKE_CLK("TIM16")
 #define __HAL_RCC_TIM17_CLK_ENABLE() KB_FAKE_CLK("TIM17")
+#if defined(KB_FAKE_STM32F4)
+#define TIM9 (&kb_fake_tim[9])
+#define TIM12 (&kb_fake_tim[12])
+#define __HAL_RCC_TIM9_CLK_ENABLE() KB_FAKE_CLK("TIM9")
+#define __HAL_RCC_TIM12_CLK_ENABLE() KB_FAKE_CLK("TIM12")
+#else
+#define TIM20 (&kb_fake_tim[20])
+#define __HAL_RCC_TIM20_CLK_ENABLE() KB_FAKE_CLK("TIM20")
+#endif
 typedef struct {
   uint32_t Prescaler;
   uint32_t CounterMode;
@@ -373,6 +394,15 @@ extern IWDG_TypeDef kb_fake_iwdg[3];
 
 extern volatile uint32_t kb_fake_rcc_flags;
 void kb_fake_rcc_clear_reset_flags(void);
+#if defined(KB_FAKE_STM32F4)
+/* The timer clock prescaler selection of F42x, F43x and F446. */
+typedef struct {
+  volatile uint32_t DCKCFGR;
+} RCC_TypeDef;
+extern RCC_TypeDef kb_fake_rcc;
+#define RCC (&kb_fake_rcc)
+#define RCC_DCKCFGR_TIMPRE 0x01000000U
+#endif
 #define RCC_FLAG_PINRST 0x01U
 #define RCC_FLAG_BORRST 0x02U
 #define RCC_FLAG_SFTRST 0x04U
@@ -607,6 +637,12 @@ extern SPI_TypeDef kb_fake_spi[7];
 #define __HAL_RCC_SPI2_CLK_ENABLE() KB_FAKE_CLK("SPI2")
 #define __HAL_RCC_SPI3_CLK_ENABLE() KB_FAKE_CLK("SPI3")
 #define __HAL_RCC_SPI4_CLK_ENABLE() KB_FAKE_CLK("SPI4")
+#if defined(KB_FAKE_STM32F4)
+#define SPI5 (&kb_fake_spi[5])
+#define SPI6 (&kb_fake_spi[6])
+#define __HAL_RCC_SPI5_CLK_ENABLE() KB_FAKE_CLK("SPI5")
+#define __HAL_RCC_SPI6_CLK_ENABLE() KB_FAKE_CLK("SPI6")
+#endif
 typedef struct {
   uint32_t Mode;
   uint32_t Direction;
@@ -702,6 +738,10 @@ extern USART_TypeDef kb_fake_usart[12];
 #if defined(KB_FAKE_STM32F4)
 #define USART6 (&kb_fake_usart[6])
 #define __HAL_RCC_USART6_CLK_ENABLE() KB_FAKE_CLK("USART6")
+#define UART7 (&kb_fake_usart[7])
+#define UART8 (&kb_fake_usart[8])
+#define __HAL_RCC_UART7_CLK_ENABLE() KB_FAKE_CLK("UART7")
+#define __HAL_RCC_UART8_CLK_ENABLE() KB_FAKE_CLK("UART8")
 #define USART_SR_PE (1UL << 0U)
 #define USART_SR_FE (1UL << 1U)
 #define USART_SR_NE (1UL << 2U)
@@ -791,6 +831,7 @@ typedef struct {
 extern FDCAN_GlobalTypeDef kb_fake_fdcan[4];
 #define FDCAN1 (&kb_fake_fdcan[1])
 #define FDCAN2 (&kb_fake_fdcan[2])
+#define FDCAN3 (&kb_fake_fdcan[3])
 #define __HAL_RCC_FDCAN_CLK_ENABLE() KB_FAKE_CLK("FDCAN")
 typedef struct {
   uint32_t ClockDivider;
@@ -904,6 +945,8 @@ extern CAN_TypeDef kb_fake_can[4];
 #define CAN2 (&kb_fake_can[2])
 #define __HAL_RCC_CAN1_CLK_ENABLE() KB_FAKE_CLK("CAN1")
 #define __HAL_RCC_CAN2_CLK_ENABLE() KB_FAKE_CLK("CAN2")
+#define CAN3 (&kb_fake_can[3])
+#define __HAL_RCC_CAN3_CLK_ENABLE() KB_FAKE_CLK("CAN3")
 typedef struct {
   uint32_t Prescaler;
   uint32_t Mode;
@@ -1001,6 +1044,61 @@ HAL_StatusTypeDef HAL_CAN_GetRxMessage(CAN_HandleTypeDef* h, uint32_t fifo,
  * tests/dma_boundary, which defines the registers; the port's other tests link tests/dma_model
  * instead) ------ */
 #define __DSB() ((void)0)
+#define __ISB() ((void)0)
+
+#ifdef __cplusplus
+/* --- data cache and MPU (the ARMv7-M registers) --------------------------------------------------
+ * Present in both variants, so the port's cache maintenance and MPU check, which only an M7 has,
+ * are compiled and tested on host. Definitions: dma_boundary/fake_dma_regs.cpp. */
+#define __DCACHE_PRESENT 1U
+#define __MPU_PRESENT 1U
+struct KbFakeCacheLog {
+  uint32_t count;
+  uint32_t line[8]; /* the first addresses written */
+  void operator=(uint32_t address) {
+    if (count < 8U) {
+      line[count] = address;
+    }
+    ++count;
+  }
+};
+struct SCB_Type {
+  uint32_t CCR;
+  KbFakeCacheLog DCCMVAC;
+  KbFakeCacheLog DCIMVAC;
+};
+struct KbFakeMpuBank { /* RBAR or RASR of the region RNR selects */
+  uint32_t region[16];
+  const uint32_t* rnr;
+  operator uint32_t() const {
+    return region[*rnr % 16U];
+  }
+};
+struct MPU_Type {
+  uint32_t TYPE;
+  uint32_t CTRL;
+  uint32_t RNR;
+  KbFakeMpuBank RBAR;
+  KbFakeMpuBank RASR;
+};
+extern SCB_Type kb_fake_scb;
+extern MPU_Type kb_fake_mpu;
+#define SCB (&kb_fake_scb)
+#define MPU (&kb_fake_mpu)
+#define SCB_CCR_DC_Msk (1UL << 16U)
+#define MPU_CTRL_ENABLE_Msk 1UL
+#define MPU_TYPE_DREGION_Pos 8U
+#define MPU_TYPE_DREGION_Msk (0xFFUL << MPU_TYPE_DREGION_Pos)
+#define MPU_RBAR_ADDR_Msk 0xFFFFFFE0UL
+#define MPU_RASR_ENABLE_Msk 1UL
+#define MPU_RASR_SIZE_Pos 1U
+#define MPU_RASR_SIZE_Msk (0x1FUL << MPU_RASR_SIZE_Pos)
+#define MPU_RASR_SRD_Msk (0xFFUL << 8U)
+#define MPU_RASR_B_Msk (1UL << 16U)
+#define MPU_RASR_C_Msk (1UL << 17U)
+#define MPU_RASR_TEX_Pos 19U
+#define MPU_RASR_TEX_Msk (0x7UL << MPU_RASR_TEX_Pos)
+#endif
 #define __HAL_RCC_DMA1_CLK_ENABLE() KB_FAKE_CLK("DMA1")
 #define __HAL_RCC_DMA2_CLK_ENABLE() KB_FAKE_CLK("DMA2")
 void HAL_NVIC_GetPriority(IRQn_Type irq, uint32_t group, uint32_t* preempt, uint32_t* sub);

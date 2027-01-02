@@ -53,3 +53,21 @@ KB_TEST("log: UartLogSink writes the line on the Uart") {
   const std::string sent(fake::UartSent().begin(), fake::UartSent().end());
   KB_CHECK(sent == "W low battery\r\n");
 }
+
+KB_TEST("log: a buffer of the frame's size holds an empty line; a sink sends a full-length line") {
+  std::array<char, 4> frame{};
+  KB_CHECK_EQ(stm::FormatLogLine(kb::iface::LogLevel::Info, "x", frame), 4U);
+  KB_CHECK(std::string_view(frame.data(), 4U) == "I \r\n");
+  Fresh();
+  stm::UartConfig c{};
+  c.tx = PinId{GpioPort::A, 9U, 7U};
+  c.rx = PinId{GpioPort::A, 10U, 7U};
+  c.instance = 1U;
+  stm::Uart uart{c};
+  KB_REQUIRE(uart.EnsureReady() == Status::Ok);
+  stm::UartLogSink log{uart};
+  const std::string long_line(400U, 'x');
+  log.Write(kb::iface::LogLevel::Info, long_line);
+  const std::string sent(fake::UartSent().begin(), fake::UartSent().end());
+  KB_CHECK(sent == "I " + std::string(stm::kLogMaxLine, 'x') + "\r\n");
+}

@@ -25,6 +25,9 @@ volatile uint32_t kb_fake_exti_pr = 0U;
 TIM_TypeDef kb_fake_tim[21]{};
 IWDG_TypeDef kb_fake_iwdg[3]{};
 volatile uint32_t kb_fake_rcc_flags = 0U;
+#if defined(KB_FAKE_STM32F4)
+RCC_TypeDef kb_fake_rcc{};
+#endif
 DBGMCU_TypeDef kb_fake_dbgmcu{};
 ADC_TypeDef kb_fake_adc[6]{};
 I2C_TypeDef kb_fake_i2c[5]{};
@@ -85,6 +88,26 @@ struct State {
   std::array<std::array<Pin, 16>, 11> pins{};
   uint32_t toggles{0U};
   std::map<int, uint32_t> irq_priority;
+  std::map<int, uint32_t> irq_sub_priority;
+  std::array<uint32_t, 11> gpio_speed{};
+  TIM_OC_InitTypeDef tim_oc{};
+  uint32_t tim_channel{0U};
+  ADC_InitTypeDef adc_init{};
+  ADC_ChannelConfTypeDef adc_conf{};
+  std::vector<ADC_ChannelConfTypeDef> adc_confs;
+  uint32_t notify_its{0U};
+  std::array<uint32_t, 12> uart_it{};
+  std::vector<fake::GpioWrite> gpio_writes{};
+  uint32_t notify_buffers{0U};
+  std::array<uint32_t, 4> global_filter{};
+#if defined(KB_FAKE_STM32F4)
+  CAN_InitTypeDef can_init{};
+  CAN_FilterTypeDef can_filter{};
+  CAN_TxHeaderTypeDef can_header{};
+#else
+  FDCAN_InitTypeDef can_init{};
+  FDCAN_TxHeaderTypeDef can_header{};
+#endif
   std::set<int> irq_enabled;
   std::array<bool, 128> present{};
   bool data_nack{false};
@@ -235,6 +258,9 @@ void Reset() {
   kb_fake_iwdg[2].PR = 0U;
   kb_fake_iwdg[2].RLR = 0xFFFU;
   kb_fake_rcc_flags = 0U;
+#if defined(KB_FAKE_STM32F4)
+  kb_fake_rcc.DCKCFGR = 0U;
+#endif
   kb_fake_dbgmcu.APB1FZR1 = 0U;
   kb_fake_dbgmcu.APB1FZ = 0U;
   std::memset(static_cast<void*>(kb_fake_usart), 0, sizeof(kb_fake_usart));
@@ -381,8 +407,8 @@ const std::vector<uint8_t>& UartSent() {
 const UART_InitTypeDef& UartInit() {
   return S().uart_init;
 }
-uint32_t UartInterrupts(int) {
-  return 0U;
+uint32_t UartInterrupts(int index) {
+  return S().uart_it[static_cast<std::size_t>(index)];
 }
 void AdcRaw(uint32_t raw) {
   S().adc_raw = raw;
@@ -392,6 +418,57 @@ uint32_t AdcLastChannel() {
 }
 uint32_t AdcLastSampling() {
   return S().adc_sampling;
+}
+uint32_t CanNotifications() {
+  return S().notify_its;
+}
+uint32_t CanNotifyBuffers() {
+  return S().notify_buffers;
+}
+const std::array<uint32_t, 4>& CanGlobalFilter() {
+  return S().global_filter;
+}
+#if defined(KB_FAKE_STM32F4)
+const CAN_InitTypeDef& CanInit() {
+  return S().can_init;
+}
+const CAN_FilterTypeDef& CanFilter() {
+  return S().can_filter;
+}
+const CAN_TxHeaderTypeDef& CanHeader() {
+  return S().can_header;
+}
+#else
+const FDCAN_InitTypeDef& CanInit() {
+  return S().can_init;
+}
+const FDCAN_TxHeaderTypeDef& CanHeader() {
+  return S().can_header;
+}
+#endif
+const std::vector<GpioWrite>& GpioWrites() {
+  return S().gpio_writes;
+}
+uint32_t IrqSubPriority(int irq) {
+  return S().irq_sub_priority[irq];
+}
+uint32_t GpioSpeed(int port) {
+  return S().gpio_speed[static_cast<std::size_t>(port)];
+}
+const TIM_OC_InitTypeDef& TimOc() {
+  return S().tim_oc;
+}
+uint32_t TimChannel() {
+  return S().tim_channel;
+}
+const ADC_InitTypeDef& AdcInit() {
+  return S().adc_init;
+}
+const ADC_ChannelConfTypeDef& AdcConf() {
+  return S().adc_conf;
+}
+const std::vector<ADC_ChannelConfTypeDef>& AdcConfs() {
+  return S().adc_confs;
 }
 const TIM_Base_InitTypeDef& TimInit(int timer) {
   return S().tim_init[static_cast<std::size_t>(timer)];
@@ -548,8 +625,9 @@ uint32_t HAL_RCC_GetPCLK2Freq(void) {
 uint32_t HAL_RCCEx_GetPeriphCLKFreq(uint32_t) {
   return 40000000U;
 }
-void HAL_NVIC_SetPriority(IRQn_Type irq, uint32_t preempt, uint32_t) {
+void HAL_NVIC_SetPriority(IRQn_Type irq, uint32_t preempt, uint32_t sub) {
   S().irq_priority[static_cast<int>(irq)] = preempt;
+  S().irq_sub_priority[static_cast<int>(irq)] = sub;
 }
 void HAL_NVIC_EnableIRQ(IRQn_Type irq) {
   S().irq_enabled.insert(static_cast<int>(irq));
@@ -580,6 +658,7 @@ void HAL_GPIO_Init(GPIO_TypeDef* port, const GPIO_InitTypeDef* init) {
       f.mode = init->Mode;
       f.pull = init->Pull;
       f.alternate = init->Alternate;
+      S().gpio_speed[static_cast<std::size_t>(p)] = init->Speed;
       port->PUPDR = (port->PUPDR & ~(3U << (2U * static_cast<unsigned>(pin)))) |
                     (init->Pull << (2U * static_cast<unsigned>(pin)));
     }
@@ -596,6 +675,7 @@ void HAL_GPIO_DeInit(GPIO_TypeDef* port, uint32_t pin) {
 }
 void HAL_GPIO_WritePin(GPIO_TypeDef* port, uint16_t pin, GPIO_PinState state) {
   static_cast<void>(Injected("HAL_GPIO_WritePin"));
+  S().gpio_writes.push_back({fake::PortIndex(port), fake::PinIndex(pin), state == GPIO_PIN_SET});
   port->ODR =
       (state == GPIO_PIN_SET) ? (port->ODR | pin) : (port->ODR & ~static_cast<uint32_t>(pin));
 }
@@ -643,8 +723,10 @@ HAL_StatusTypeDef HAL_TIM_PWM_DeInit(TIM_HandleTypeDef*) {
   uint32_t ec = 0U;
   return Injected("HAL_TIM_PWM_DeInit", st, ec) ? st : HAL_OK;
 }
-HAL_StatusTypeDef HAL_TIM_PWM_ConfigChannel(TIM_HandleTypeDef*, const TIM_OC_InitTypeDef*,
-                                            uint32_t) {
+HAL_StatusTypeDef HAL_TIM_PWM_ConfigChannel(TIM_HandleTypeDef*, const TIM_OC_InitTypeDef* oc,
+                                            uint32_t channel) {
+  S().tim_oc = *oc;
+  S().tim_channel = channel;
   HAL_StatusTypeDef st = HAL_OK;
   uint32_t ec = 0U;
   return Injected("HAL_TIM_PWM_ConfigChannel", st, ec) ? st : HAL_OK;
@@ -682,6 +764,8 @@ HAL_StatusTypeDef HAL_TIM_GenerateEvent(TIM_HandleTypeDef*, uint32_t) {
 // --- ADC -----------------------------------------------------------------------------------------
 HAL_StatusTypeDef HAL_ADC_Init(ADC_HandleTypeDef* h) {
   FAKE_INJECT("HAL_ADC_Init", h);
+  S().adc_init = h->Init;
+  S().adc_confs.clear();
   return HAL_OK;
 }
 HAL_StatusTypeDef HAL_ADC_DeInit(ADC_HandleTypeDef* h) {
@@ -692,6 +776,8 @@ HAL_StatusTypeDef HAL_ADC_ConfigChannel(ADC_HandleTypeDef* h, const ADC_ChannelC
   FAKE_INJECT("HAL_ADC_ConfigChannel", h);
   S().adc_channel = c->Channel;
   S().adc_sampling = c->SamplingTime;
+  S().adc_conf = *c;
+  S().adc_confs.push_back(*c);
   return HAL_OK;
 }
 HAL_StatusTypeDef HAL_ADC_Start_IT(ADC_HandleTypeDef* h) {
@@ -868,6 +954,7 @@ void (*const g_uart_irq)(uint8_t) noexcept = &kb::port::stm32::HandleUartIrq;
 } // namespace
 void kb_fake_uart_it(UART_HandleTypeDef* h, uint32_t it, int on) {
   h->Interrupts = (on != 0) ? (h->Interrupts | it) : (h->Interrupts & ~it);
+  S().uart_it[static_cast<std::size_t>(h->Instance - kb_fake_usart)] = h->Interrupts;
   if ((on != 0) && ((it & (UART_IT_TXE | UART_IT_TC)) != 0U) && !S().uart_running &&
       !fake::Stalled("UART")) {
     // The hardware sends at once: transmit-empty and transmit-complete stay set, and the
@@ -910,8 +997,11 @@ bool BusOffNow(bool recovering) {
 }
 } // namespace
 #if !defined(KB_FAKE_STM32F4)
-HAL_StatusTypeDef HAL_FDCAN_ActivateNotification(FDCAN_HandleTypeDef* h, uint32_t, uint32_t) {
+HAL_StatusTypeDef HAL_FDCAN_ActivateNotification(FDCAN_HandleTypeDef* h, uint32_t its,
+                                                 uint32_t buffers) {
   FAKE_INJECT("HAL_FDCAN_ActivateNotification", h);
+  S().notify_its = its;
+  S().notify_buffers = buffers;
   S().can_notify = true;
   S().can_handle = h;
   return HAL_OK;
@@ -923,6 +1013,7 @@ HAL_StatusTypeDef HAL_FDCAN_Init(FDCAN_HandleTypeDef* h) {
   FAKE_INJECT("HAL_FDCAN_Init", h);
   S().can_prescaler = h->Init.NominalPrescaler;
   S().can_mode = h->Init.Mode;
+  S().can_init = h->Init;
   return HAL_OK;
 }
 HAL_StatusTypeDef HAL_FDCAN_DeInit(FDCAN_HandleTypeDef* h) {
@@ -939,9 +1030,10 @@ HAL_StatusTypeDef HAL_FDCAN_Stop(FDCAN_HandleTypeDef* h) {
   FAKE_INJECT("HAL_FDCAN_Stop", h);
   return HAL_OK;
 }
-HAL_StatusTypeDef HAL_FDCAN_ConfigGlobalFilter(FDCAN_HandleTypeDef* h, uint32_t, uint32_t, uint32_t,
-                                               uint32_t) {
+HAL_StatusTypeDef HAL_FDCAN_ConfigGlobalFilter(FDCAN_HandleTypeDef* h, uint32_t std, uint32_t ext,
+                                               uint32_t rstd, uint32_t rext) {
   FAKE_INJECT("HAL_FDCAN_ConfigGlobalFilter", h);
+  S().global_filter = {std, ext, rstd, rext};
   return HAL_OK;
 }
 uint32_t HAL_FDCAN_GetTxFifoFreeLevel(const FDCAN_HandleTypeDef*) {
@@ -954,6 +1046,7 @@ HAL_StatusTypeDef HAL_FDCAN_AddMessageToTxFifoQ(FDCAN_HandleTypeDef* h,
                                                 const FDCAN_TxHeaderTypeDef* header,
                                                 const uint8_t* data) {
   FAKE_INJECT("HAL_FDCAN_AddMessageToTxFifoQ", h);
+  S().can_header = *header;
   fake::Frame f{};
   f.id = header->Identifier;
   f.extended = header->IdType == FDCAN_EXTENDED_ID;
@@ -1002,8 +1095,9 @@ HAL_StatusTypeDef HAL_FDCAN_GetErrorCounters(const FDCAN_HandleTypeDef*,
   return HAL_OK;
 }
 #else
-HAL_StatusTypeDef HAL_CAN_ActivateNotification(CAN_HandleTypeDef* h, uint32_t) {
+HAL_StatusTypeDef HAL_CAN_ActivateNotification(CAN_HandleTypeDef* h, uint32_t its) {
   FAKE_INJECT("HAL_CAN_ActivateNotification", h);
+  S().notify_its = its;
   S().can_notify = true;
   S().can_handle = h;
   return HAL_OK;
@@ -1019,6 +1113,7 @@ HAL_StatusTypeDef HAL_CAN_Init(CAN_HandleTypeDef* h) {
   FAKE_INJECT("HAL_CAN_Init", h);
   S().can_prescaler = h->Init.Prescaler;
   S().can_mode = h->Init.Mode;
+  S().can_init = h->Init;
   return HAL_OK;
 }
 HAL_StatusTypeDef HAL_CAN_DeInit(CAN_HandleTypeDef* h) {
@@ -1026,8 +1121,9 @@ HAL_StatusTypeDef HAL_CAN_DeInit(CAN_HandleTypeDef* h) {
   FAKE_INJECT("HAL_CAN_DeInit", h);
   return HAL_OK;
 }
-HAL_StatusTypeDef HAL_CAN_ConfigFilter(CAN_HandleTypeDef* h, const CAN_FilterTypeDef*) {
+HAL_StatusTypeDef HAL_CAN_ConfigFilter(CAN_HandleTypeDef* h, const CAN_FilterTypeDef* filter) {
   FAKE_INJECT("HAL_CAN_ConfigFilter", h);
+  S().can_filter = *filter;
   return HAL_OK;
 }
 HAL_StatusTypeDef HAL_CAN_Start(CAN_HandleTypeDef* h) {
@@ -1047,6 +1143,7 @@ uint32_t HAL_CAN_GetRxFifoFillLevel(const CAN_HandleTypeDef*, uint32_t) {
 HAL_StatusTypeDef HAL_CAN_AddTxMessage(CAN_HandleTypeDef* h, const CAN_TxHeaderTypeDef* header,
                                        const uint8_t* data, uint32_t* mailbox) {
   FAKE_INJECT("HAL_CAN_AddTxMessage", h);
+  S().can_header = *header;
   fake::Frame f{};
   f.extended = header->IDE == CAN_ID_EXT;
   f.id = f.extended ? header->ExtId : header->StdId;

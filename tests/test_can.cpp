@@ -100,7 +100,7 @@ KB_TEST("can: EnsureReady sets pins, timing, mode and starts once; one owner; re
     return x.EnsureReady();
   };
   stm::CanConfig e = Config();
-  e.controller = 3U;
+  e.controller = 4U; // past the third
   KB_CHECK_EQ(status(e), Status::Unsupported);
   e = Config();
   e.tx = PinId{};
@@ -387,4 +387,77 @@ KB_TEST("can: Recover refuses the FDCAN restart when the HAL time base has stopp
   KB_CHECK_EQ(can.Recover(kb::Milliseconds{5U}), Status::NotReady);
   KB_CHECK(FailedWith(can.LastError(), Status::NotReady, stm::port_code::kHalTickStopped));
   KB_CHECK_EQ(fake::Calls("HAL_FDCAN_Stop"), 0U);
+}
+
+KB_TEST("can timing: the first and last value of each range and field is accepted") {
+  struct Case {
+    uint32_t kernel;
+    uint32_t bitrate;
+    bool bx;
+    stm::CanTiming want;
+  };
+  const std::array<Case, 7> cases{{
+      {26000000U, 1000000U, false, {2U, 10U, 2U, 2U}},    // 26 quanta would fit once: 13 are used
+      {8000000U, 1000000U, false, {1U, 6U, 1U, 1U}},      // 8 quanta, prescaler 1, seg2 1
+      {8000000U, 1000000U, true, {1U, 6U, 1U, 1U}},       // the same on bxCAN
+      {19000000U, 1000000U, true, {1U, 16U, 2U, 2U}},     // seg1 at bxCAN's 16
+      {4096000000U, 500000U, false, {512U, 13U, 2U, 2U}}, // FDCAN's last prescaler
+      {4096000000U, 250000U, true, {1024U, 13U, 2U, 2U}}, // bxCAN's last prescaler
+      {1600000U, 10000U, false, {8U, 17U, 2U, 2U}},       // the lowest bit rate
+  }};
+  for (const Case& c : cases) {
+    bool ok = false;
+    const stm::CanTiming t = stm::ComputeCanTiming(
+        c.kernel, c.bitrate, c.bx ? stm::kBxCanLimits : stm::kFdCanLimits, ok);
+    KB_CHECK(ok);
+    KB_CHECK_EQ(t.prescaler, c.want.prescaler);
+    KB_CHECK_EQ(t.seg1, c.want.seg1);
+    KB_CHECK_EQ(t.seg2, c.want.seg2);
+    KB_CHECK_EQ(t.sjw, c.want.sjw);
+  }
+  // Outside the bit-rate range, with a kernel clock that would divide exactly.
+  bool ok = true;
+  static_cast<void>(stm::ComputeCanTiming(1800000U, 9000U, stm::kFdCanLimits, ok));
+  KB_CHECK(!ok);
+  ok = true;
+  static_cast<void>(stm::ComputeCanTiming(25000025U, 1000001U, stm::kFdCanLimits, ok));
+  KB_CHECK(!ok);
+}
+
+KB_TEST("can timing: one prescaler step beyond the controller's register is refused") {
+  // 125 kbit/s in 25 quanta would need a prescaler of 1025 (bxCAN: 1024) or 513 (FDCAN: 512), and
+  // no other quanta count fits the register.
+  bool ok = true;
+  static_cast<void>(stm::ComputeCanTiming(3203125000U, 125000U, stm::kBxCanLimits, ok));
+  KB_CHECK(!ok);
+  ok = true;
+  static_cast<void>(stm::ComputeCanTiming(1603125000U, 125000U, stm::kFdCanLimits, ok));
+  KB_CHECK(!ok);
+}
+
+KB_TEST("can: a configured kernel clock is used, not the RCC's") {
+  Fresh();
+  stm::CanConfig c = Config();
+  c.kernel_clock_hz = 16000000U;
+  c.bitrate = 500000U;
+  stm::CanController can{c};
+  KB_REQUIRE(can.EnsureReady() == Status::Ok);
+  const stm::CanTiming t = can.Timing();
+  KB_CHECK_EQ(t.prescaler * (1U + t.seg1 + t.seg2) * 500000U, 16000000U);
+}
+
+KB_TEST("can timing: a controller's field limits are inclusive, prescaler 1 included") {
+  bool ok = false;
+  // 8 quanta only: prescaler 1, seg1 6, seg2 1.
+  const stm::CanTimingLimits exact{
+      .max_prescaler = 1U, .max_seg1 = 6U, .max_seg2 = 1U, .max_sjw = 1U};
+  const stm::CanTiming t = stm::ComputeCanTiming(8000000U, 1000000U, exact, ok);
+  KB_CHECK(ok);
+  KB_CHECK_EQ(t.prescaler, 1U);
+  KB_CHECK_EQ(t.seg1, 6U);
+  KB_CHECK_EQ(t.seg2, 1U);
+  stm::CanTimingLimits short_seg1 = exact;
+  short_seg1.max_seg1 = 5U;
+  static_cast<void>(stm::ComputeCanTiming(8000000U, 1000000U, short_seg1, ok));
+  KB_CHECK(!ok);
 }

@@ -172,3 +172,63 @@ KB_TEST("adc: a vector none of whose instances the port has open is switched off
   stm::HandleAdcIrq(3U, 3U);
   KB_CHECK(!fake::IrqEnabled(irq));
 }
+
+namespace {
+void OpenWhileOpening(void* context) {
+  auto* second = static_cast<stm::AdcChannel*>(context);
+  KB_CHECK_EQ(second->EnsureReady(), Status::Busy);
+  KB_CHECK_EQ(second->LastError().Detail(), stm::port_code::kLockTimeout);
+}
+} // namespace
+
+KB_TEST("adc: a channel waits for another's open, at most its lock timeout") {
+  Fresh();
+  stm::AdcChannel first{Adc(1U)};
+  stm::AdcConfig c = Adc(2U);
+  c.pin = PinId{};
+  c.lock_timeout = kb::Milliseconds{3U};
+  stm::AdcChannel second{c};
+  fake::Hook("HAL_ADC_Init", OpenWhileOpening, &second);
+  KB_CHECK_EQ(first.EnsureReady(), Status::Ok);
+  KB_CHECK_EQ(second.EnsureReady(), Status::Ok); // open by now: joined
+}
+
+KB_TEST("adc: a failed open reports no full scale; a 1 mV reference is allowed") {
+  Fresh();
+  stm::AdcConfig c = Adc();
+  c.vref_mv = 1U;
+  stm::AdcChannel channel{c};
+  fake::Fail("HAL_ADC_Init", HAL_ERROR);
+  KB_CHECK_EQ(channel.EnsureReady(), Status::Fault);
+  KB_CHECK_EQ(channel.FullScale(), 0U);
+  KB_CHECK_EQ(channel.EnsureReady(), Status::Ok);
+  KB_CHECK_EQ(channel.FullScale(), 4095U);
+}
+
+KB_TEST("adc: each H7 asynchronous divider takes the kernel clocks up to it, and no more") {
+  // The dividers ADC_CCR.PRESC can select (H7 reference manual), in the order of the HAL values.
+  constexpr std::array<uint32_t, 12> kDividers{1U,  2U,  4U,  6U,  8U,   10U,
+                                               12U, 16U, 32U, 64U, 128U, 256U};
+  constexpr uint32_t kMax = 1000000U;
+  for (std::size_t i = 0U; i < kDividers.size(); ++i) {
+    bool ok = false;
+    KB_CHECK_EQ(stm::AdcAsyncDividerIndex(kDividers[i] * kMax, kMax, ok), i);
+    KB_CHECK(ok);
+    const uint32_t above = (kDividers[i] * kMax) + kDividers[i]; // one Hz over at this divider
+    const std::size_t next = stm::AdcAsyncDividerIndex(above, kMax, ok);
+    KB_CHECK_EQ(ok, (i + 1U) < kDividers.size());
+    KB_CHECK_EQ(next, ok ? (i + 1U) : i);
+  }
+}
+
+KB_TEST("adc: the instance's last channel is accepted and the next one refused") {
+  const uint8_t last = kF4 ? 18U : 19U;
+  for (const uint8_t channel : {last, static_cast<uint8_t>(last + 1U)}) {
+    Fresh();
+    stm::AdcConfig c{};
+    c.instance = 1U;
+    c.channel = channel;
+    stm::AdcChannel adc{c};
+    KB_CHECK_EQ(adc.EnsureReady(), channel == last ? Status::Ok : Status::InvalidArgument);
+  }
+}

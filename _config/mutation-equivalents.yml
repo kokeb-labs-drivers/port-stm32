@@ -1,0 +1,139 @@
+---
+# Mutants that cannot change what the port does, each with its reason (ci-tools ru-mutation, `equivalents_file`).
+# An id that no longer matches a mutant fails the run: remove it with the code. A survivor that a test could kill,
+# or on a line only H7 or L4 compiles, does not belong here.
+equivalent:
+  - id: m-0d41568b8567
+    reason: "adc.cpp:118 bool-false: `last` is assigned inside the critical section before it is read"
+  - id: m-f00fae80f6f6
+    reason: "adc.cpp:173 const: the value is returned only after a successful conversion, which has assigned it"
+  - id: m-511093d1f0d3
+    reason: "boundary/adc.cpp:198 const: the table grows by one value-initialised entry that no index reaches"
+  - id: m-0525b93f3a93
+    reason: "boundary/adc.cpp:204 const: the table grows by one value-initialised entry that no index reaches"
+  - id: m-e16e2fc212cb
+    reason: "boundary/adc.cpp:294 const: AdcClockChoice assigns the prescaler in its first statement"
+  - id: m-921d0b223241
+    reason: "boundary/adc.cpp:299 const: AdcClockChoice assigns the prescaler in its first statement"
+  - id: m-29a1036e58e5
+    reason: "boundary/adc.cpp:309 const: AdcClockChoice assigns the prescaler in its first statement"
+  - id: m-040f2b3758a7
+    reason: "boundary/adc_stream.cpp:116 const: the table grows by one value-initialised entry that no index reaches"
+  - id: m-7c81afa3da3d
+    reason: "boundary/adc_stream.cpp:127 const: the table grows by one value-initialised entry that no index reaches"
+  - id: m-3486eff2cf62
+    reason: "boundary/adc_stream.cpp:133 const: the table grows by one value-initialised entry that no index reaches"
+  - id: m-4a9e47f77e94
+    reason: "boundary/can.cpp:196 ror-gt: both sides give the same value where the two operands are equal"
+  - id: m-b24b201bff19
+    reason: "boundary/can.cpp:389 const: an out-parameter of HAL_CAN_AddTxMessage that the port never reads"
+  - id: m-811d41b6c556
+    reason: "boundary/can.cpp:403 ror-gt: both sides give the same value where the two operands are equal"
+  - id: m-f007127df065
+    reason: "boundary/dma.cpp:39 const: the table grows by one value-initialised entry that no index reaches"
+  - id: m-9114e69c8868
+    reason: "boundary/dma.cpp:44 ror-lt: the index is 0 to 15, or 0xFF for no stream, so it is never 16: the bound admits the same values"
+  - id: m-57f28a1e5863
+    reason: "boundary/dma.cpp:44 const: the index is 0 to 15, or 0xFF for no stream, so it is never 16: the bound admits the same values"
+  - id: m-41ec6d0594ac
+    reason: "boundary/dma.cpp:54 const: the table grows by one value-initialised entry that no index reaches"
+  - id: m-eef2fdb98ae5
+    reason: "boundary/dma.cpp:70 const: the table grows by one value-initialised entry that no index reaches"
+  - id: m-35ba46dd45a5
+    reason: "boundary/dma.cpp:87 const: the table grows by one value-initialised entry that no index reaches"
+  - id: m-16e0ced57853
+    reason: "boundary/dma.cpp:112 ror-lt: the index is 0 to 15, or 0xFF for no stream, so it is never 16: the bound admits the same values"
+  - id: m-ab68c43cdc5f
+    reason: "boundary/dma.cpp:112 const: the index is 0 to 15, or 0xFF for no stream, so it is never 16: the bound admits the same values"
+  - id: m-038c7e9ea91f
+    reason: "boundary/dma.cpp:133 const: the table grows by one value-initialised entry that no index reaches"
+  - id: m-c5c12fba0a73
+    reason: "boundary/dma.cpp:186 const: the table grows by one value-initialised entry that no index reaches"
+  - id: m-337f885eab00
+    reason: "boundary/dma.cpp:195 ror-lt: the index is 0 to 15, or 0xFF for no stream, so it is never 16: the bound admits the same values"
+  - id: m-f97692394519
+    reason: "boundary/dma.cpp:195 const: the index is 0 to 15, or 0xFF for no stream, so it is never 16: the bound admits the same values"
+  - id: m-f16eb4f673ec
+    reason: "boundary/dma.cpp:283 const: bit 0 of the control register is EN, which the next store sets anyway: EN is set one store earlier, with the same configuration"
+  - id: m-48a7b657c698
+    reason: "boundary/dma.cpp:284 const: bit 0 of the control register is EN, which the next store sets anyway: EN is set one store earlier, with the same configuration"
+  - id: m-28feb441b1c3
+    reason: "boundary/dma.cpp:286 const: bit 0 of the control register is EN, which the next store sets anyway: EN is set one store earlier, with the same configuration"
+  - id: m-b9c1e9aa96a1
+    reason: "boundary/dma.cpp:293 const: bit 0 of the control register is EN, which the next store sets anyway: EN is set one store earlier, with the same configuration"
+  - id: m-8bdc08996eb2
+    reason: "boundary/dma.cpp:294 const: bit 0 of the control register is EN, which the next store sets anyway: EN is set one store earlier, with the same configuration"
+  - id: m-85509a321bd7
+    reason: "boundary/dma.cpp:295 const: bit 0 of the control register is EN, which the next store sets anyway: EN is set one store earlier, with the same configuration"
+  - id: m-b81742765e4d
+    reason: "boundary/dma.cpp:389 const: HAL_NVIC_GetPriority writes the value before it is read"
+  - id: m-2cdcf7a8adad
+    reason: "boundary/dma.cpp:390 const: HAL_NVIC_GetPriority writes the value before it is read"
+  - id: m-0c0cc14bd2a2
+    reason: "boundary/dma.cpp:408 ror-gt: both sides give the same value where the two operands are equal"
+  - id: m-3cafc35277ed
+    reason: "boundary/iwdg.cpp:124 const: the bits are read only when `known`, and every branch that sets `known` assigns them"
+  - id: m-a7da2522e0b1
+    reason: "boundary/spi.cpp:163 const: the table grows by one value-initialised entry that no index reaches"
+  - id: m-81050c4e8b4f
+    reason: "boundary/timer.cpp:216 const: the table grows by one value-initialised entry that no index reaches"
+  - id: m-c02c06a93c62
+    reason: "boundary/vectors.cpp:65 const: HandleExtiIrq stops at line 15 (`line < kExtiLines`)"
+  - id: m-1553108fd8e8
+    reason: "boundary/vectors.cpp:240 const: instance 0 and instance 4 never have a conversion on F4, and every ADC shares one NVIC line"
+  - id: m-a9a0f824012e
+    reason: "boundary/vectors.cpp:240 const: instance 0 and instance 4 never have a conversion on F4, and every ADC shares one NVIC line"
+  - id: m-41e3f53e7c11
+    reason: "boundary/vectors.cpp:260 const: instance 0 never has a conversion, and its NVIC line is the ADC1_2 line"
+  - id: m-cd6832af738d
+    reason: "boundary/vectors.cpp:287 const: HandleAdcIrq stops at the last slot (`i < kAdcs`)"
+  - id: m-25852e496358
+    reason: "can.cpp:28 const: the rounded sample point is the same for every quanta count from 8 to 25"
+  - id: m-bc5d44d6ca4a
+    reason: "can.cpp:30 const: seg2 is at most 3 for 8 to 25 quanta at this sample point, so the cap of 4 never binds"
+  - id: m-77e5690bcf2d
+    reason: "completion.cpp:85 ror-lt: both sides give the same value where the two operands are equal"
+  - id: m-a32e5401e66a
+    reason: "dma.cpp:29 const: the extra entry is flag 0, and `flags & 0` is never set"
+  - id: m-fddc9486fd72
+    reason: "dma.cpp:75 ror-lt: the index is 0 to 15, or 0xFF for no stream, so it is never 16: the bound admits the same values"
+  - id: m-56d7fb25180f
+    reason: "dma.cpp:117 ror-lt: the index is 0 to 15, or 0xFF for no stream, so it is never 16: the bound admits the same values"
+  - id: m-380ebbd4c44f
+    reason: "dma.cpp:250 ror-gt: assigning the maximum its own value changes nothing"
+  - id: m-511cb21f1d24
+    reason: "dma.cpp:325 ror-lt: both sides give the same value where the two operands are equal"
+  - id: m-2249c5484535
+    reason: "dma.cpp:358 ror-gt: assigning the maximum its own value changes nothing"
+  - id: m-07291b92ad79
+    reason: "dma.cpp:367 ror-lt: both sides give the same value where the two operands are equal"
+  - id: m-b781b2f7c44e
+    reason: "i2c.cpp:99 aor-add: when low exceeds the period the split wraps and the SCLL range check refuses the prescaler all the same"
+  - id: m-3cde52667e2f
+    reason: "i2c.cpp:99 const: SDADEL (fall) is always under the SCLDEL (rise plus set-up) count, which is capped at 16, so it never reaches 15"
+  - id: m-90343d73ef9e
+    reason: "i2c.cpp:105 ror-ge: SCLL is half the period or more, at least 2 for any kernel clock of four times the bus clock"
+  - id: m-148df3fed0ef
+    reason: "i2c.cpp:105 const: SCLH exceeds SCLL by at most one tick and only for very short periods, so the SCLL limit decides first"
+  - id: m-ddb92900d2bd
+    reason: "log.cpp:54 const: the buffer is one byte larger; FormatLogLine still cuts the text at kLogMaxLine"
+  - id: m-563277dfb37b
+    reason: "log.cpp:70 const: the buffer is one byte larger; FormatLogLine still cuts the text at kLogMaxLine"
+  - id: m-8129d451deda
+    reason: "log.cpp:72 const: the buffer is one byte larger; FormatLogLine still cuts the text at kLogMaxLine"
+  - id: m-7c96b1bef5f6
+    reason: "pwm.cpp:31 bool-false: every path on which `first` is read assigns it"
+  - id: m-5b7d504482c1
+    reason: "pwm.cpp:68 bool-false: TimerTake assigns `first` before anything reads it"
+  - id: m-93cc28dcf60b
+    reason: "pwm.cpp:92 ror-gt: both sides give the same value where the two operands are equal"
+  - id: m-29b2bdf2734c
+    reason: "spi.cpp:216 ror-gt: both sides give the same value where the two operands are equal"
+  - id: m-af3abf3a6f4d
+    reason: "uart.cpp:169 const: written by TryPop before it is used; the value is ignored when TryPop fails"
+  - id: m-54abc74fb1c6
+    reason: "uart.cpp:178 const: written by TryPop before it is used; the value is ignored when TryPop fails"
+  - id: m-7beb1cba1417
+    reason: "uart.cpp:303 const: written by TryPop before it is used; the value is ignored when TryPop fails"
+  - id: m-3252aa15e447
+    reason: "watchdog.cpp:112 ror-ge: an instance equal to kIwdgs does not exist either: IwdgExists refuses it with the same status"

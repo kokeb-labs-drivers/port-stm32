@@ -32,8 +32,10 @@ families define on different lines separately.
 | `kb_port_stm32_tests_f4` | The same tests over an F4-like device: I2C v1 (ClockSpeed), bxCAN, no ADC calibration, the SR-register UART flags |
 | `test_dma_conformance.cpp` (in both variants) | kb-core's DMA conformance suite T1 to T18 on the port, in the `Maintained` (AXI) and `NonCacheable` (D2) regions; T1, T2 and T7 also with a defect in the boundary model, which they catch |
 | `test_dma.cpp`, `test_spi_dma.cpp`, `test_adc_stream.cpp` | The DMA layer: B31 (a flag with nothing in flight cleared, counted, no re-entry), B32 (NVIC priority read back), B33 (conversion count against the frame, one-shot fallback), the SPI order, errors, quarantine and recovery, the ADC stream's supervision, overrun, seqlock and start rules |
-| `test_vectors.cpp` | Each vector of `src/boundary/vectors.cpp` reaches the instance its name says (the DMA vectors are in `tests/dma_boundary`) |
-| `kb_port_stm32_dma_boundary_tests_g4`, `_f4` | The real DMA, SPI-by-DMA and ADC-stream boundary over fake registers: stream or channel selection, control words, flag and clear bits, NVIC lines |
+| `test_release.cpp` | After `Release()` or `DisableInterrupt()` objects refuse calls, and a released input leaves a shared EXTI line alone |
+| `test_vectors.cpp` | Each vector of `src/boundary/vectors.cpp` reaches the instance its name says, unowned and open (the DMA vectors are in `tests/dma_boundary`) |
+| `test_wiring.cpp` | Every instance the fake devices have: its clock, NVIC lines and priority, pins and the HAL Init fields of its configuration |
+| `kb_port_stm32_dma_boundary_tests_g4`, `_f4` | The real DMA, SPI-by-DMA and ADC-stream boundary over fake registers: stream or channel selection, control words, flag and clear bits, NVIC lines, data-cache maintenance and the MPU check |
 | `test_watchdog.cpp` | The IWDG `Watchdog`: the window arithmetic over several oscillator frequencies, the register sequence and the bounded update wait, the kick refused before the arm, one window only, the reset cause read and cleared once and each RCC flag's reason, the debug-freeze readout, and kb-core's host `FakeWatchdog` scenario run on both |
 | `test_timer_cut.cpp` | `TimerCut`: the two register writes with no HAL call, the idle-high refusal, the unlatched behaviour, the pad read-back, the `StopLine` shape (`tests/stop_line_concept.hpp` mirrors kb-core's concept until the pin vendors the runtime part) |
 | `kb_port_stm32_compile_fail_*` | Misuse is a compile error: a `*Ref` of the wrong contract, a copied controller, an output pin as an input, a DTCM buffer for DMA1, a stream priority outside the implemented bits, an engine that is not DMA1/2, a driver frame above the staging buffers, an ADC frame that is not 16-bit samples |
@@ -73,7 +75,7 @@ Every check is a caller of a `kokeb-labs/ci-tools` reusable workflow at `@v1`, j
 | `ci-cross-build.yml` | `ru-cross-build` | The platform-free logic for Cortex-M0+, M4F and M7F |
 | `ci-cmake-matrix.yml` | `ru-cmake-matrix` | `port_selftest.elf` compiled and linked against the pinned HAL for G4, H7, F4 and L4 (bare metal) and for G4 under FreeRTOS, each with the vector check |
 | `ci-layering.yml` | `ru-layering` | HAL headers only in boundary files, the poison build of the platform-free code |
-| `ci-mutation.yml` | `ru-mutation` | Mutation testing of `inc/` and `src/`, report only: changed lines on a pull request, everything on `main` and tags |
+| `ci-mutation.yml` | `ru-mutation` | Mutation testing of `inc/` and `src/`, failing below an 80 % kill rate (`_config/mutation-equivalents.yml` lists the mutants that cannot change behaviour): changed lines on a pull request, everything on `main` and tags |
 | `ci-sbom.yml` | own job | The SPDX 2.3 SBOM of the release assets with the vendored kb-core and the pinned HAL, CMSIS and FreeRTOS commits (`tools/sbom_vendored.py`), kept as an artifact |
 | `ci-target-checks.yml` | own job | `tools/arm_checks.sh`: the G4 and H7 firmware reproduces byte for byte; size, static RAM, stack-frame and no-heap budgets of the port's objects for G4, F4, L4 and H7 (`tools/size_budgets.json`) |
 | `ci-docs.yml` | `ru-mkdocs-publish` | The strict site build and its checks |

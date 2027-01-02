@@ -5,6 +5,7 @@
 #ifndef KB_FAKE_STM32_CONTROL_HPP
 #define KB_FAKE_STM32_CONTROL_HPP
 
+#include <array>
 #include <cstdint>
 #include <span>
 #include <string>
@@ -87,6 +88,7 @@ void SpiReply(std::span<const uint8_t> bytes);
 // --- UART ---------------------------------------------------------------------------------------
 [[nodiscard]] const std::vector<uint8_t>& UartSent();
 [[nodiscard]] const UART_InitTypeDef& UartInit();
+/** @brief The interrupts enabled on the UART handle of register block `index`. */
 [[nodiscard]] uint32_t UartInterrupts(int index);
 
 // --- ADC, timers --------------------------------------------------------------------------------
@@ -94,6 +96,17 @@ void AdcRaw(uint32_t raw);
 [[nodiscard]] uint32_t AdcLastChannel();
 [[nodiscard]] uint32_t AdcLastSampling();
 [[nodiscard]] const TIM_Base_InitTypeDef& TimInit(int timer);
+/** @brief The sub-priority of the last HAL_NVIC_SetPriority of `irq`. */
+[[nodiscard]] uint32_t IrqSubPriority(int irq);
+/** @brief The speed of the last HAL_GPIO_Init on the port. */
+[[nodiscard]] uint32_t GpioSpeed(int port);
+/** @brief The channel configuration and channel of the last HAL_TIM_PWM_ConfigChannel. */
+[[nodiscard]] const TIM_OC_InitTypeDef& TimOc();
+[[nodiscard]] uint32_t TimChannel();
+/** @brief The Init of the last HAL_ADC_Init and the channel configurations since. */
+[[nodiscard]] const ADC_InitTypeDef& AdcInit();
+[[nodiscard]] const ADC_ChannelConfTypeDef& AdcConf();
+[[nodiscard]] const std::vector<ADC_ChannelConfTypeDef>& AdcConfs();
 
 // --- watchdog, reset flags, debug freeze ---------------------------------------------------------
 /** @brief IWDG_SR reads busy (PVU and RVU) for this many reads after an unlocked register write. */
@@ -125,6 +138,27 @@ void CanBusOff(bool on, uint32_t reads_after_restart = 1U);
 void CanCounters(uint32_t tec, uint32_t rec);
 [[nodiscard]] uint32_t CanPrescaler();
 [[nodiscard]] uint32_t CanMode();
+/** @brief Every HAL_GPIO_WritePin since Reset(), in order. */
+struct GpioWrite {
+  int port;
+  int pin;
+  bool high;
+  [[nodiscard]] bool operator==(const GpioWrite&) const = default;
+};
+[[nodiscard]] const std::vector<GpioWrite>& GpioWrites();
+/** @brief The notifications, TX buffers and global filter arguments of the last open. */
+[[nodiscard]] uint32_t CanNotifications();
+[[nodiscard]] uint32_t CanNotifyBuffers();
+[[nodiscard]] const std::array<uint32_t, 4>& CanGlobalFilter();
+/** @brief The Init of the last CAN open and the header of the last frame sent. */
+#if defined(KB_FAKE_STM32F4)
+[[nodiscard]] const CAN_InitTypeDef& CanInit();
+[[nodiscard]] const CAN_FilterTypeDef& CanFilter();
+[[nodiscard]] const CAN_TxHeaderTypeDef& CanHeader();
+#else
+[[nodiscard]] const FDCAN_InitTypeDef& CanInit();
+[[nodiscard]] const FDCAN_TxHeaderTypeDef& CanHeader();
+#endif
 
 } // namespace fake
 

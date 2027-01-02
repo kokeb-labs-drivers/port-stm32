@@ -285,3 +285,24 @@ KB_TEST("watchdog: the kb-core contract scenario gives the host fake's answers")
   KB_CHECK_EQ(dog.RefusedKicks(), 0U);
   KB_CHECK(ref.ResetCause() == dog.ResetCause());
 }
+
+KB_TEST(
+    "watchdog: the shortest window and oscillator are accepted; the timeout is not overstated") {
+  KB_CHECK(stm::ComputeIwdgSetting(kb::Milliseconds{1U}, 1U).ok);
+  stm::IwdgSetting s{};
+  s.ok = true;
+  s.prescaler = 0U; // /4
+  s.reload = 999U;
+  KB_CHECK_EQ(stm::IwdgTimeout(s, 32000U).Count(), 125U); // exactly 125 ms
+  s.reload = 0U;
+  KB_CHECK_EQ(stm::IwdgTimeout(s, 1U).Count(), 4000U);
+}
+
+KB_TEST("watchdog: with no reset flag set the cause is unknown") {
+  Fresh();
+  NewBoot();
+  fake::ResetFlags(0U);
+  stm::Watchdog dog{stm::WatchdogConfig{}};
+  KB_REQUIRE(dog.EnsureReady() == Status::Ok);
+  KB_CHECK(dog.ResetCause() == ResetReason::Unknown);
+}
