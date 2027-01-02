@@ -430,3 +430,134 @@ KB_TEST("dma: each error adds to its counter; a failed transfer is not a "
   KB_CHECK_EQ(s.Stats().quarantines, 0U); // the stop was proved
   KB_CHECK(!s.Faulted());
 }
+
+KB_TEST("dma: DMA2 is an engine too") {
+  Bench b;
+  stm::DmaStream second{d::StreamAssignment{2U, 0U, 1U, d::ChannelPriority::Low, 6U}, kRxEnd};
+  KB_CHECK_EQ(second.EnsureReady(), Status::Ok);
+}
+
+KB_TEST("dma: the item count may be 1 to 65535") {
+  Bench b;
+  stm::DmaStream one{kRx, kRxEnd, stm::DmaStreamLimits{1U, 0U}};
+  KB_CHECK_EQ(one.EnsureReady(), Status::Ok);
+  KB_CHECK_EQ(one.Release(), Status::Ok);
+  stm::DmaStream over{kRx, kRxEnd, stm::DmaStreamLimits{65536U, 0U}};
+  KB_CHECK_EQ(over.EnsureReady(), Status::InvalidArgument);
+}
+
+KB_TEST("dma: Release gives the stream up; a transfer may fill its memory exactly") {
+  Bench b;
+  stm::DmaStream s{kRx, kRxEnd};
+  KB_REQUIRE(s.EnsureReady() == Status::Ok);
+  KB_CHECK_EQ(s.Begin(b.mem, b.mem.size(), Bench::Far()), Status::Ok);
+  KB_CHECK_EQ(s.Release(), Status::Ok);
+  KB_CHECK(!s.IsReady());
+  KB_CHECK_EQ(s.Begin(b.mem, 4U, Bench::Far()), Status::NotReady);
+}
+
+KB_TEST("dma: a completion counts no error and carries no detail; its stop took no wait") {
+  Bench b;
+  stm::DmaStream s{kRx, kRxEnd};
+  KB_REQUIRE(s.EnsureReady() == Status::Ok);
+  KB_REQUIRE(s.Begin(b.mem, 8U, Bench::Far()) == Status::Ok);
+  Ticks(20);
+  const stm::DmaPoll p = s.Poll(kb::Instant{0U});
+  KB_CHECK_EQ(p.status, Status::Ok);
+  KB_CHECK_EQ(p.detail, 0U);
+  const stm::DmaStats st = s.Stats();
+  KB_CHECK_EQ(st.completions, 1U);
+  KB_CHECK_EQ(st.transfer_errors, 0U);
+  KB_CHECK_EQ(st.direct_errors, 0U);
+  KB_CHECK_EQ(st.fifo_errors, 0U);
+  KB_CHECK_EQ(st.halves, 0U);
+  KB_CHECK_EQ(st.unexpected, 0U);
+  KB_CHECK_EQ(st.quarantines, 0U);
+  KB_CHECK(st.max_isr_cycles < 100000U); // a duration, not a sum of counter readings
+  s.OnIrq();                             // nothing raised: the last flags stay
+  KB_CHECK_EQ(s.Stats().last_flags, stm::kDmaFlagComplete);
+  KB_REQUIRE(s.Begin(b.mem, 8U, Bench::Far()) == Status::Ok);
+  KB_CHECK_EQ(s.Stop(), d::StopEvidence::Confirmed);
+  KB_CHECK_EQ(s.Stats().max_stop_cycles, 0U); // EN read 0 at once
+  KB_CHECK(!s.Faulted());
+}
+
+KB_TEST("dma: an abort or error before any item moved reports nothing moved") {
+  Bench b;
+  stm::DmaStream s{kRx, kRxEnd};
+  KB_REQUIRE(s.EnsureReady() == Status::Ok);
+  const auto soon = kb::utils::Deadline::After(kb::Instant{0U}, kb::Milliseconds{1U});
+  KB_REQUIRE(s.Begin(b.mem, 64U, soon) == Status::Ok);
+  stm::DmaPoll p = s.Poll(kb::Instant{5000U});
+  KB_CHECK_EQ(p.status, Status::Timeout);
+  KB_CHECK_EQ(p.count, 0U);
+  KB_CHECK_EQ(p.detail, 0U);
+  KB_REQUIRE(s.Begin(b.mem, 64U, Bench::Far()) == Status::Ok);
+  dma_model::RaiseFlags(1U, 0U, stm::kDmaFlagTransferError);
+  static_cast<void>(dma_model::Nvic());
+  p = s.Poll(kb::Instant{0U});
+  KB_CHECK_EQ(p.status, Status::Fault);
+  KB_CHECK_EQ(p.count, 0U);
+  // Part of the transfer moved before the abort: that part is reported.
+  KB_REQUIRE(s.Begin(b.mem, 64U, soon) == Status::Ok);
+  Ticks(3);
+  p = s.Poll(kb::Instant{5000U});
+  KB_CHECK_EQ(p.count, 64U - s.Remaining()); // read after the stop
+  KB_CHECK((p.count > 0U) && (p.count < 64U));
+}
+
+KB_TEST("dma: an error whose stream cannot be stopped quarantines it") {
+  Bench b;
+  h::EngineConfig stuck{};
+  stuck.stuck = true;
+  b.engine.Configure(stuck);
+  stm::DmaStream s{kRx, kRxEnd};
+  KB_REQUIRE(s.EnsureReady() == Status::Ok);
+  KB_REQUIRE(s.Begin(b.mem, 64U, Bench::Far()) == Status::Ok);
+  dma_model::RaiseFlags(1U, 0U, stm::kDmaFlagDirectError);
+  static_cast<void>(dma_model::Nvic());
+  KB_CHECK(s.Faulted());
+  KB_CHECK_EQ(s.Stats().quarantines, 1U);
+  KB_CHECK_EQ(s.Poll(kb::Instant{0U}).status, Status::Fault);
+  KB_CHECK_EQ(s.TakeEnd(), stm::DmaEnd::Unconfirmed);
+  KB_CHECK_EQ(s.Begin(b.mem, 8U, Bench::Far()), Status::Fault);
+}
+
+KB_TEST("dma: a Stop() that is never proved refuses the next transfer") {
+  Bench b;
+  h::EngineConfig stuck{};
+  stuck.stuck = true;
+  b.engine.Configure(stuck);
+  stm::DmaStream s{kRx, kRxEnd};
+  KB_REQUIRE(s.EnsureReady() == Status::Ok);
+  KB_REQUIRE(s.Begin(b.mem, 64U, Bench::Far()) == Status::Ok);
+  KB_CHECK_EQ(s.Stop(), d::StopEvidence::NotConfirmed);
+  KB_CHECK(s.Faulted());
+  KB_CHECK_EQ(s.Stats().quarantines, 1U);
+  KB_CHECK_EQ(s.Release(), Status::Fault);
+}
+
+KB_TEST("dma: a circular half in flight is not unexpected") {
+  Bench b;
+  d::StreamAssignment circ = kRx;
+  circ.mode = d::ChannelMode::Circular;
+  stm::DmaStream s{circ, kRxEnd};
+  KB_REQUIRE(s.EnsureReady() == Status::Ok);
+  KB_REQUIRE(s.Begin(b.mem, 8U, Bench::Far()) == Status::Ok);
+  dma_model::RaiseFlags(1U, 0U, stm::kDmaFlagHalf);
+  s.OnIrq();
+  KB_CHECK_EQ(s.Stats().unexpected, 0U);
+  KB_CHECK_EQ(s.Stats().halves, 1U);
+}
+
+KB_TEST("dma: the capabilities of a stream: confirmed aborts, no staging, byte aligned") {
+  Bench b;
+  stm::DmaStream s{kRx, kRxEnd};
+  const d::Capabilities c = s.Capabilities();
+  KB_CHECK_EQ(c.mode, d::TransferMode::Dma);
+  KB_CHECK(!c.zero_copy); // the DmaTransfer over a buffer adds that
+  KB_CHECK(c.confirmed_abort);
+  KB_CHECK_EQ(c.max_frame_bytes, 65535U);
+  KB_CHECK_EQ(c.staging_bytes, 0U);
+  KB_CHECK_EQ(c.align_bytes, 1U);
+}

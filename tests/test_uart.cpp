@@ -397,3 +397,77 @@ KB_TEST("uart: SetBaud refuses when the HAL time base has stopped") {
   KB_CHECK(FailedWith(u.LastError(), Status::NotReady, stm::port_code::kHalTickStopped));
   KB_CHECK_EQ(fake::Calls("HAL_UART_Init"), inits); // HAL_UART_Init and its waits not entered
 }
+
+KB_TEST("uart: 1 baud and the fastest baud are accepted") {
+  constexpr uint32_t kFastest = 12500000U;
+  for (const uint32_t baud : {1U, kFastest}) {
+    Fresh();
+    stm::UartConfig c = Config();
+    c.baud = baud;
+    stm::Uart u{c};
+    KB_CHECK_EQ(u.EnsureReady(), Status::Ok);
+    KB_CHECK_EQ(u.SetBaud(kFastest), Status::Ok);
+    KB_CHECK_EQ(u.SetBaud(1U), Status::Ok);
+    KB_CHECK_EQ(u.SetBaud(kFastest + 1U), Status::InvalidArgument);
+  }
+}
+
+KB_TEST("uart: a transmit leaves no transmit interrupt enabled, done or timed out") {
+  Fresh();
+  stm::Uart u{Config()};
+  KB_REQUIRE(u.EnsureReady() == Status::Ok);
+  const uint32_t receive =
+      fake::UartInterrupts(2) & ~static_cast<uint32_t>(UART_IT_TXE | UART_IT_TC);
+  const std::array<uint8_t, 3> tx{1U, 2U, 3U};
+  KB_CHECK_EQ(u.Write(tx), Status::Ok);
+  KB_CHECK_EQ(fake::UartInterrupts(2), receive);
+  SetTxComplete(2U, false);
+  KB_CHECK_EQ(u.WaitTxDone(kb::Milliseconds{5U}), Status::Ok);
+  KB_CHECK_EQ(fake::UartInterrupts(2), receive);
+  KB_CHECK(u.LastError().IsOk());
+  fake::Stall("UART", true);
+  KB_CHECK_EQ(u.Write(tx), Status::Timeout);
+  KB_CHECK_EQ(fake::UartInterrupts(2), receive);
+  fake::Stall("UART", false);
+  KB_CHECK_EQ(u.Release(), Status::Ok);
+  KB_CHECK_EQ(u.Write(tx), Status::NotReady);
+}
+
+KB_TEST("uart: a Read() that finds nothing yet returns the byte that arrives while it waits") {
+  Fresh();
+  stm::Uart u{Config()};
+  KB_REQUIRE(u.EnsureReady() == Status::Ok);
+  fake::Hook("time_read", [](void*) { Receive(2U, 0x42U); }, nullptr);
+  std::array<uint8_t, 2> rx{};
+  const kb::Result<std::size_t> r = u.Read(rx, kb::Milliseconds{20U});
+  KB_REQUIRE(r.IsOk());
+  KB_CHECK_EQ(rx[0], 0x42U);
+}
+
+KB_TEST("uart: Read() fills no more than the span") {
+  Fresh();
+  stm::Uart u{Config()};
+  KB_REQUIRE(u.EnsureReady() == Status::Ok);
+  for (const unsigned byte : {1U, 2U, 3U}) {
+    Receive(2U, static_cast<uint16_t>(byte));
+  }
+  std::array<uint8_t, 3> memory{0U, 0U, 0xEEU};
+  const kb::Result<std::size_t> r =
+      u.Read(std::span<uint8_t>{memory}.first(2U), kb::Milliseconds{5U});
+  KB_CHECK_EQ(r.ValueOr(0U), 2U);
+  KB_CHECK_EQ(memory[2], 0xEEU);
+}
+
+#if defined(UART_WORDLENGTH_7B)
+KB_TEST("uart: seven data bits without parity use the 7-bit word") {
+  Fresh();
+  stm::UartConfig c{};
+  c.instance = 2U;
+  c.tx = PinId{GpioPort::A, 2U, 7U};
+  c.rx = PinId{GpioPort::A, 3U, 7U};
+  c.data_bits = 7U;
+  stm::Uart uart{c};
+  KB_REQUIRE(uart.EnsureReady() == Status::Ok);
+  KB_CHECK_EQ(fake::UartInit().WordLength, UART_WORDLENGTH_7B);
+}
+#endif

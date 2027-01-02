@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <vector>
 
 #include "dma_model.hpp"
 #include "kb/dma/host/engine.hpp"
@@ -136,8 +137,8 @@ KB_TEST("spi dma: a read-only frame clocks zeros out; a write-only frame discard
   KB_CHECK(b.machine.Maintenance().cleans > 0U);
 }
 
-KB_TEST("spi dma: frames below the minimum go by interrupt with no cache maintenance (the CPU "
-        "path)") {
+KB_TEST(
+    "spi dma: frames below the minimum go by interrupt with no cache maintenance (the CPU path)") {
   Bus<HostAxi> b;
   KB_REQUIRE(b.Start() == Status::Ok);
   const h::MaintenanceCounts before = b.machine.Maintenance();
@@ -327,4 +328,60 @@ KB_TEST("spi dma: capabilities, health and limits say which path serves") {
   constexpr bool kFits = (d::RequireBusCarries<Limits, 64U>(), true);
   static_assert(kFits);
   static_assert(stm::SpiLimitsNoDma::kBus.MaxFrame() == stm::kSpiNoDmaMaxFrame);
+}
+
+KB_TEST("spi dma: a frame that just fills the staging goes by DMA under chip select") {
+  Bus<HostD2> b(stm::SpiDmaConfig{kSpiRx, kSpiTx, 1U});
+  KB_REQUIRE(b.Start() == Status::Ok);
+  std::array<uint8_t, 64> full{};
+  const std::size_t writes = fake::GpioWrites().size();
+  KB_CHECK_EQ(b.dev.Transfer(full, {}), Status::Ok);
+  const std::vector<fake::GpioWrite> want{{1, 6, false}, {1, 6, true}};
+  const std::vector<fake::GpioWrite> got(
+      fake::GpioWrites().begin() + static_cast<std::ptrdiff_t>(writes), fake::GpioWrites().end());
+  KB_CHECK(got == want);
+  KB_CHECK_EQ(b.link.Stats().too_large, 0U);
+  KB_CHECK_EQ(b.dev.Transfer(std::span<const uint8_t>{full}.first(1U), {}), Status::Ok);
+  KB_CHECK_EQ(b.link.Stats().frames, 2U); // the minimum of one byte
+}
+
+KB_TEST("spi dma: health adds the quarantines and errors of both streams") {
+  Bus<HostAxi> b;
+  KB_REQUIRE(b.Start() == Status::Ok);
+  std::array<uint8_t, 20> rx{};
+  b.tx.InjectError(3U, h::kFlagTransferError);
+  KB_CHECK_EQ(b.dev.Transfer(kTx, rx), Status::Fault);
+  KB_CHECK_EQ(b.bus.Health().errors, 1U);
+  h::EngineConfig stuck{};
+  stuck.stuck = true;
+  b.tx.Configure(stuck);
+  dma_model::SetSpiRuns(false);
+  KB_CHECK_EQ(b.dev.Transfer(kTx, rx), Status::Fault);
+  KB_CHECK_EQ(b.bus.Health().quarantined, 1U);
+}
+
+KB_TEST("spi dma: a timeout and a transmit error after the receive carry exactly their codes") {
+  Bus<HostD2> b;
+  KB_REQUIRE(b.Start() == Status::Ok);
+  std::array<uint8_t, 20> rx{};
+  dma_model::SetSpiRuns(false);
+  KB_CHECK_EQ(b.dev.Transfer(kTx, rx), Status::Timeout);
+  KB_CHECK_EQ(b.dev.LastError().Detail(), stm::VendorCode(stm::hal::kTimeout, 0U));
+  KB_CHECK_EQ(b.link.Stats().errors, 0U);
+  // The receive finished and the transmit stream reports an error: no SPI flag
+  // to add to the code.
+  b.tx.InjectError(3U, h::kFlagTransferError);
+  dma_model::SetSpiRuns(true);
+  KB_CHECK_EQ(b.dev.Transfer(kTx, rx), Status::Fault);
+  KB_CHECK_EQ(b.dev.LastError().Detail(), stm::VendorCode(stm::port_code::kDma, 0U));
+  KB_CHECK_EQ(b.link.Stats().timeouts, 1U);
+}
+
+KB_TEST("spi dma: a minimum size of 0 is refused and 1 is accepted") {
+  const auto start = [](std::size_t min_bytes) {
+    Bus<HostD2> b(stm::SpiDmaConfig{kSpiRx, kSpiTx, min_bytes});
+    return b.Start();
+  };
+  KB_CHECK_EQ(start(0U), Status::NotReady);
+  KB_CHECK_EQ(start(1U), Status::Ok);
 }

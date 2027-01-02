@@ -5,15 +5,30 @@ All notable changes of port-stm32. The format follows Keep a Changelog; versions
 
 ## [Unreleased]
 
+### Fixed
+
+- bxCAN controller 3 (F4 devices with CAN3) had no interrupt handlers: the port enabled its TX, RX0 and SCE lines, so
+  the first interrupt ran the startup file's `Default_Handler`. `CAN3_TX_IRQHandler`, `CAN3_RX0_IRQHandler` and
+  `CAN3_SCE_IRQHandler` are now defined. Not verified on a target.
+- The compile-fail tests could fail at random under `ctest -j` (`ninja: error: opening deps log`), which the mutation
+  job counted as kills. They now run one at a time.
+
 ### Added
 
+- Host tests that check, for every instance the fake devices have, the clock, NVIC lines, pins and HAL Init fields of
+  each configuration, and the H7 data-cache maintenance and MPU check over fake SCB and MPU registers.
 - Host tests of the real DMA, SPI-by-DMA and ADC-stream boundary (`tests/dma_boundary`) and of the vector table.
 - A weekly scan of the pinned HAL, CMSIS and FreeRTOS commits for known vulnerabilities, and `vendor.lock`, which lists
   them for it. The SBOM check compares it with the pins in `cmake/`.
 - CI quality gates: an SPDX SBOM with the vendored kb-core and the pinned HAL, CMSIS and FreeRTOS commits;
-  mutation testing (report only); a libFuzzer target for the CAN receive path on FDCAN and bxCAN (`tests/fuzz`,
+  mutation testing; a libFuzzer target for the CAN receive path on FDCAN and bxCAN (`tests/fuzz`,
   replayed by CTest); MC/DC gated at 84 %; a reproducible-build check of the G4 and H7 firmware and size,
   stack-frame and no-heap budgets of the port's objects (`tools/arm_checks.sh`, `KB_PORT_STM32_STACK_USAGE`).
+
+### Changed
+
+- The mutation job gates at an 80 % kill rate (level standard) instead of reporting only; mutants that cannot change
+  behaviour are listed with their reason in `_config/mutation-equivalents.yml`.
 
 ## [0.1.0-rc.2] - 2026-12-19
 

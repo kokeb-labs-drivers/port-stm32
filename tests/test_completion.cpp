@@ -71,3 +71,35 @@ KB_TEST("wait: under a blocking RTOS a stopped clock still ends the wait by the 
   KB_CHECK_EQ(pauses, 5U); // 3 ms slices until 3 + 10 ms have been slept
   KB_CHECK(deadline.Expired());
 }
+
+KB_TEST("wait: on the port's clock a budget ends at its microsecond, and Remaining rounds up") {
+  Fresh();
+  stm::ClockConfig config{};
+  config.timer = 2U;
+  stm::Clock clock{config};
+  KB_REQUIRE(clock.Start() == Status::Ok);
+  fake::SetCounterStep(0U);
+  kb_fake_tim[2].CNT = 1000U;
+  stm::Deadline deadline{kb::Milliseconds{5U}};
+  kb_fake_tim[2].CNT = 5000U; // 4000 us later
+  KB_CHECK_EQ(deadline.Remaining().Count(), 1U);
+  kb_fake_tim[2].CNT = 5001U; // 999 us left
+  KB_CHECK_EQ(deadline.Remaining().Count(), 1U);
+  kb_fake_tim[2].CNT = 5999U;
+  KB_CHECK(!deadline.Expired());
+  kb_fake_tim[2].CNT = 6000U;
+  KB_CHECK(deadline.Expired());
+  KB_CHECK_EQ(deadline.Remaining().Count(), 0U);
+}
+
+KB_TEST("wait: with every clock stopped the deadline expires at exactly its poll cap") {
+  Fresh();
+  fake::SetCycleStep(0U);
+  fake::SetCounterStep(0U);
+  stm::Deadline deadline{kb::Milliseconds{1U}};
+  uint32_t polls = 1U;
+  while (!deadline.Expired() && (polls < (3U * stm::kDeadlinePollsPerMs))) {
+    ++polls;
+  }
+  KB_CHECK_EQ(polls, 2U * stm::kDeadlinePollsPerMs);
+}

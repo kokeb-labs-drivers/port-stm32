@@ -119,7 +119,7 @@ KB_TEST("adc stream: a conversion count that differs from the frame gives the on
   const auto latest = f.adc.Latest();
   KB_REQUIRE(latest.IsOk());
   KB_CHECK_EQ(latest.Value().scan.v[2], 1234U);
-  KB_CHECK_EQ(latest.Value().flags & 4U, 4U); // the frame says it came from the fallback
+  KB_CHECK_EQ(latest.Value().flags, 4U); // from the fallback, neither a gap nor torn
   KB_CHECK_EQ(f.adc.Stream().Stats().fallbacks, 1U);
   KB_CHECK_EQ(f.adc.Restart(), Status::Ok); // nothing to restart in the fallback
   KB_CHECK_EQ(f.adc.Stop(), Status::Ok);
@@ -199,8 +199,8 @@ KB_TEST("adc stream: an ADC overrun is counted in the drain and the next frame s
   KB_CHECK_EQ(rig.Adc().Latest().Value().flags & 1U, 1U); // gap
 }
 
-KB_TEST("adc stream: an error flag of the ring's stream is serviced and counted, never a frame "
-        "(B31)") {
+KB_TEST(
+    "adc stream: an error flag of the ring's stream is serviced and counted, never a frame (B31)") {
   PortAdcRig<HostD2> rig(kSup);
   KB_REQUIRE(rig.Start(kb::Instant{0U}) == Status::Ok);
   dma_model::RaiseFlags(1U, 4U, stm::kDmaFlagTransferError);
@@ -267,4 +267,97 @@ KB_TEST("adc stream: a start that fails after the arm gives the ring back") {
   KB_CHECK_EQ(rig.Start(kb::Instant{0U}), Status::InvalidArgument);
   KB_CHECK(!rig.Adc().Stream().Stats().running);
   KB_CHECK(!rig.Adc().Health().faulted);
+}
+
+KB_TEST("adc stream: a one-shot channel of the streamed instance is refused as owned") {
+  PortAdcRig<HostD2> rig(kSup);
+  KB_REQUIRE(rig.Start(kb::Instant{0U}) == Status::Ok);
+  stm::AdcConfig c{};
+  c.instance = 1U;
+  c.channel = 1U;
+  c.lock_timeout = kb::Milliseconds{2U};
+  stm::AdcChannel channel{c};
+  KB_CHECK_EQ(channel.EnsureReady(), Status::Busy);
+  KB_CHECK_EQ(channel.LastError().Detail(), stm::port_code::kOwned);
+  KB_CHECK_EQ(rig.Adc().Stop(), Status::Ok);
+}
+
+KB_TEST("adc stream: a torn frame is flagged torn in the latest scan; health adds both errors") {
+  PortAdcRig<HostD2> rig(kSup, 1U);
+  KB_REQUIRE(rig.Start(kb::Instant{0U}) == Status::Ok);
+  rig.Advance((2U * h::HwRing::kSamples) + 2U);
+  rig.Isr(kb::Instant{500U});
+  static_cast<void>(rig.Adc().Service());
+  KB_CHECK((rig.Adc().Latest().Value().flags & 2U) != 0U);
+  KB_CHECK_EQ(rig.Adc().Latest().Value().flags & 4U, 0U);
+  dma_model::RaiseFlags(1U, 4U, stm::kDmaFlagTransferError | stm::kDmaFlagDirectError);
+  static_cast<void>(dma_model::Nvic());
+  KB_CHECK_EQ(rig.Adc().Health().errors, 2U);
+  KB_CHECK_EQ(rig.Adc().Health().quarantined, 0U);
+  KB_CHECK(!rig.Adc().Health().faulted);
+  KB_CHECK(!rig.Adc().Capabilities().zero_copy);
+}
+
+KB_TEST("adc stream: the latest scan of a frame whose size is not a whole number of words") {
+  stm::AdcSeqlock<std::array<uint8_t, 7>> cell;
+  KB_CHECK_EQ(cell.Read().Error(), Status::Empty);
+  const std::array<uint8_t, 7> value{1U, 2U, 3U, 4U, 5U, 6U, 7U};
+  cell.Publish(value);
+  const auto got = cell.Read();
+  KB_REQUIRE(got.IsOk());
+  KB_CHECK(got.Value() == value);
+  cell.Publish(std::array<uint8_t, 7>{9U});
+  KB_CHECK_EQ(cell.Read().Value()[0], 9U);
+}
+
+KB_TEST("adc stream: a channel number the instance does not have refuses the start") {
+  stm::AdcStreamConfig c = Cfg();
+  static constexpr std::array<uint8_t, 4> kBad{1U, 2U, 99U, 4U};
+  c.channels = kBad;
+  Fallback f(c);
+  KB_CHECK_EQ(f.adc.Start(), Status::InvalidArgument);
+  KB_CHECK_EQ(dma_model::AdcOpens(), 0U);
+}
+
+KB_TEST("adc stream: a half is being rewritten only after its first item and before its end") {
+  PortAdcRig<HostD2> rig(kSup);
+  KB_REQUIRE(rig.Start(kb::Instant{0U}) == Status::Ok);
+  constexpr std::size_t kHalf = 4U; // one frame of four ranks
+  for (std::size_t written = 0U; written <= (4U * kHalf); ++written) {
+    const std::size_t pos = written % (2U * kHalf);
+    KB_CHECK_EQ(rig.Adc().Core().Inside(0U), (pos > 0U) && (pos < kHalf));
+    KB_CHECK_EQ(rig.Adc().Core().Inside(1U), pos > kHalf);
+    rig.Advance(1U);
+  }
+}
+
+namespace {
+template <std::size_t N>
+struct Ranks {
+  std::array<uint16_t, N> v{};
+};
+template <std::size_t N>
+kb::Status StartWithRanks() {
+  using Adc = stm::AdcDmaStream<Ranks<N>, HostD2>;
+  static constexpr auto kChannels = [] {
+    std::array<uint8_t, N> c{};
+    for (std::size_t i = 0U; i < N; ++i) {
+      c[i] = static_cast<uint8_t>(i + 1U);
+    }
+    return c;
+  }();
+  typename Adc::Ring ring{};
+  stm::AdcStreamConfig c = Cfg();
+  c.channels = kChannels;
+  c.shape = d::StreamShape{2U, 2U, static_cast<uint32_t>(N)};
+  fake::Reset();
+  dma_model::Reset();
+  Adc adc{ring, c};
+  return adc.Start();
+}
+} // namespace
+
+KB_TEST("adc stream: a scan of one rank and of sixteen ranks both start") {
+  KB_CHECK_EQ(StartWithRanks<1U>(), Status::Ok);
+  KB_CHECK_EQ(StartWithRanks<16U>(), Status::Ok);
 }

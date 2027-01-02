@@ -68,7 +68,7 @@ add_dependencies(kb_port_stm32_scan kb_port_stm32_g4 kb_port_stm32_f4 kb_port_st
 set(_tests test_error.cpp test_i2c.cpp test_spi.cpp test_uart.cpp test_gpio.cpp test_adc.cpp test_pwm.cpp test_can.cpp
     test_time.cpp test_log.cpp test_clock_read.cpp test_completion.cpp test_contracts.cpp test_dma.cpp test_spi_dma.cpp
     test_adc_stream.cpp test_dma_conformance.cpp test_irq.cpp test_watchdog.cpp test_timer_cut.cpp
-    test_vectors.cpp)
+    test_vectors.cpp test_wiring.cpp test_release.cpp)
 foreach(_v IN ITEMS g4 f4)
   set(_name kb_port_stm32_tests_${_v})
   add_executable(${_name} "${_harness}/kb_test_main.cpp" ${_tests})
@@ -122,7 +122,9 @@ foreach(_file IN ITEMS ref_from_wrong_contract.cpp controller_copied.cpp output_
   target_compile_options(${_target} PRIVATE ${KB_PORT_STM32_STRICT_FLAGS})
   target_link_libraries(${_target} PRIVATE kb_port_stm32_api)
   add_test(NAME ${_target} COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target ${_target})
-  set_tests_properties(${_target} PROPERTIES PASS_REGULAR_EXPRESSION "${_expect}")
+  # One at a time: concurrent builds of one Ninja tree race on its deps log, and the failure would count as the
+  # expected one not found (a spurious mutation kill).
+  set_tests_properties(${_target} PROPERTIES PASS_REGULAR_EXPRESSION "${_expect}" RESOURCE_LOCK build_tree)
 endforeach()
 
 add_subdirectory(fuzz)

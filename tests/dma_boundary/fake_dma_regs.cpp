@@ -5,6 +5,12 @@
 #include "fake_stm32_hal.hpp"
 
 DMA_TypeDef kb_fake_dma[3]{};
+SCB_Type kb_fake_scb{};
+MPU_Type kb_fake_mpu{.TYPE = 0U,
+                     .CTRL = 0U,
+                     .RNR = 0U,
+                     .RBAR = {{}, &kb_fake_mpu.RNR},
+                     .RASR = {{}, &kb_fake_mpu.RNR}};
 #if defined(KB_FAKE_STM32F4)
 DMA_Stream_TypeDef kb_fake_dma_stream[16]{};
 #else

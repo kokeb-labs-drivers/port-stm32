@@ -152,3 +152,65 @@ KB_TEST("pwm: one period per timer; the clock's timer is refused") {
   KB_CHECK_EQ(first.Release(), Status::Ok);
   KB_CHECK_EQ(fake::Calls("HAL_TIM_PWM_DeInit"), 1U);
 }
+
+#if defined(KB_FAKE_STM32F4)
+KB_TEST("pwm: with TIMPRE the timer clock is HCLK up to an APB divider of 4, else 4 x PCLK") {
+  struct Case {
+    uint32_t hclk; // PCLK1 is 80 MHz
+    uint32_t arr;  // 20 kHz
+  };
+  for (const Case c :
+       {Case{160000000U, 7999U}, Case{320000000U, 15999U}, Case{640000000U, 15999U}}) {
+    Fresh();
+    fake::SetHclk(c.hclk);
+    RCC->DCKCFGR = RCC_DCKCFGR_TIMPRE;
+    stm::PwmChannel pwm{Pwm()};
+    KB_REQUIRE(pwm.EnsureReady() == Status::Ok);
+    KB_REQUIRE(pwm.SetFrequencyHz(20000U) == Status::Ok);
+    KB_CHECK_EQ(kb_fake_tim[3].ARR, c.arr);
+  }
+}
+#endif
+
+KB_TEST("pwm: the period uses the smallest prescaler and the nearest reload") {
+  bool ok = false;
+  // Two full counter spans: a prescaler of 2, not 3.
+  stm::PwmPeriod p = stm::ComputePwmPeriod(131072000U, 1000U, ok);
+  KB_CHECK(ok);
+  KB_CHECK_EQ(p.prescaler, 1U);
+  KB_CHECK_EQ(p.reload, 65535U);
+  p = stm::ComputePwmPeriod(160000000U, 23000U, ok); // 6956.52 counts: 6957
+  KB_CHECK(ok);
+  KB_CHECK_EQ(p.reload, 6956U);
+}
+
+KB_TEST("pwm: a first channel that fails to start gives the timer back") {
+  Fresh();
+  stm::PwmChannel pwm{Pwm()};
+  fake::Fail("HAL_TIM_PWM_Start", HAL_ERROR);
+  KB_CHECK_EQ(pwm.EnsureReady(), Status::Fault);
+  KB_CHECK_EQ(fake::Calls("HAL_TIM_PWM_DeInit"), 1U);
+}
+
+KB_TEST("pwm: 1 Hz is a frequency that can be asked for before the channel starts") {
+  Fresh();
+  stm::PwmConfig c{};
+  c.timer = 3U;
+  c.channel = 1U;
+  stm::PwmChannel pwm{c};
+  KB_CHECK_EQ(pwm.SetFrequencyHz(1U), Status::Ok);
+  KB_CHECK_EQ(pwm.SetFrequencyHz(0U), Status::InvalidArgument);
+}
+
+KB_TEST("pwm: channel 1 is a channel, 0 is not") {
+  for (const uint8_t channel : {uint8_t{1U}, uint8_t{0U}}) {
+    Fresh();
+    stm::PwmConfig c{};
+    c.timer = 3U;
+    c.channel = channel;
+    c.pin = PinId{GpioPort::B, 4U, 2U};
+    c.frequency_hz = 3000U;
+    stm::PwmChannel pwm{c};
+    KB_CHECK_EQ(pwm.EnsureReady(), channel == 1U ? Status::Ok : Status::InvalidArgument);
+  }
+}

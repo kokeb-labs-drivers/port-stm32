@@ -6,9 +6,14 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 
+#include "kb/port/stm32/adc.hpp"
+#include "kb/port/stm32/can.hpp"
 #include "kb/port/stm32/gpio.hpp"
+#include "kb/port/stm32/spi.hpp"
 #include "kb/port/stm32/time.hpp"
+#include "kb/port/stm32/uart.hpp"
 #include "support.hpp"
 
 extern "C" {
@@ -27,6 +32,13 @@ void CAN1_SCE_IRQHandler(void);
 void CAN2_TX_IRQHandler(void);
 void CAN2_RX0_IRQHandler(void);
 void CAN2_SCE_IRQHandler(void);
+void CAN3_TX_IRQHandler(void);
+void CAN3_RX0_IRQHandler(void);
+void CAN3_SCE_IRQHandler(void);
+void SPI5_IRQHandler(void);
+void SPI6_IRQHandler(void);
+void UART7_IRQHandler(void);
+void UART8_IRQHandler(void);
 void DMA1_Stream0_IRQHandler(void);
 void DMA1_Stream1_IRQHandler(void);
 void DMA1_Stream2_IRQHandler(void);
@@ -84,6 +96,7 @@ void DMA2_Channel7_IRQHandler(void);
 void DMA2_Channel8_IRQHandler(void);
 void FDCAN1_IT0_IRQHandler(void);
 void FDCAN2_IT0_IRQHandler(void);
+void FDCAN3_IT0_IRQHandler(void);
 void I2C1_EV_IRQHandler(void);
 void I2C1_ER_IRQHandler(void);
 void I2C2_EV_IRQHandler(void);
@@ -149,7 +162,14 @@ const auto& Vectors() {
                                   KB_VECTOR(USART1, USART1_IRQn),
                                   KB_VECTOR(USART2, USART2_IRQn),
                                   KB_VECTOR(USART3, USART3_IRQn),
-                                  KB_VECTOR(USART6, USART6_IRQn)};
+                                  KB_VECTOR(USART6, USART6_IRQn),
+                                  KB_VECTOR(CAN3_TX, CAN3_TX_IRQn, CAN3_RX0_IRQn, CAN3_SCE_IRQn),
+                                  KB_VECTOR(CAN3_RX0, CAN3_TX_IRQn, CAN3_RX0_IRQn, CAN3_SCE_IRQn),
+                                  KB_VECTOR(CAN3_SCE, CAN3_TX_IRQn, CAN3_RX0_IRQn, CAN3_SCE_IRQn),
+                                  KB_VECTOR(SPI5, SPI5_IRQn),
+                                  KB_VECTOR(SPI6, SPI6_IRQn),
+                                  KB_VECTOR(UART7, UART7_IRQn),
+                                  KB_VECTOR(UART8, UART8_IRQn)};
 #else
   static const std::array vectors{KB_VECTOR(ADC1_2, ADC1_2_IRQn),
                                   KB_VECTOR(ADC3, ADC3_IRQn),
@@ -157,6 +177,7 @@ const auto& Vectors() {
                                   KB_VECTOR(ADC5, ADC5_IRQn),
                                   KB_VECTOR(FDCAN1_IT0, FDCAN1_IT0_IRQn),
                                   KB_VECTOR(FDCAN2_IT0, FDCAN2_IT0_IRQn),
+                                  KB_VECTOR(FDCAN3_IT0, FDCAN3_IT0_IRQn),
                                   KB_VECTOR(I2C1_EV, I2C1_EV_IRQn, I2C1_ER_IRQn),
                                   KB_VECTOR(I2C1_ER, I2C1_EV_IRQn, I2C1_ER_IRQn),
                                   KB_VECTOR(I2C2_EV, I2C2_EV_IRQn, I2C2_ER_IRQn),
@@ -257,4 +278,145 @@ KB_TEST("vectors: each timer handler counts the wrap of its own timer") {
   KB_CHECK_EQ(kb_fake_tim[5].SR, TIM_FLAG_UPDATE);
   TIM5_IRQHandler();
   KB_CHECK_EQ(kb_fake_tim[5].SR, 0U);
+}
+
+namespace {
+struct Served {
+  uint8_t instance;
+  void (*handler)(void);
+};
+} // namespace
+
+KB_TEST("vectors: an open SPI instance's handler runs the HAL's SPI handler") {
+#if defined(KB_FAKE_STM32F4)
+  const std::array<Served, 6> vectors{{{1U, SPI1_IRQHandler},
+                                       {2U, SPI2_IRQHandler},
+                                       {3U, SPI3_IRQHandler},
+                                       {4U, SPI4_IRQHandler},
+                                       {5U, SPI5_IRQHandler},
+                                       {6U, SPI6_IRQHandler}}};
+#else
+  const std::array<Served, 4> vectors{
+      {{1U, SPI1_IRQHandler}, {2U, SPI2_IRQHandler}, {3U, SPI3_IRQHandler}, {4U, SPI4_IRQHandler}}};
+#endif
+  for (const Served& v : vectors) {
+    Fresh();
+    stm::SpiBusConfig c{};
+    c.instance = v.instance;
+    c.sck = PinId{GpioPort::A, 5U, 5U};
+    c.mosi = PinId{GpioPort::A, 7U, 5U};
+    stm::SpiBus bus{c};
+    KB_REQUIRE(bus.EnsureReady() == Status::Ok);
+    v.handler();
+    KB_CHECK_EQ(fake::Calls("HAL_SPI_IRQHandler"), 1U);
+  }
+}
+
+KB_TEST("vectors: an open UART instance's handler takes its byte") {
+#if defined(KB_FAKE_STM32F4)
+  const std::array<Served, 8> vectors{{{1U, USART1_IRQHandler},
+                                       {2U, USART2_IRQHandler},
+                                       {3U, USART3_IRQHandler},
+                                       {4U, UART4_IRQHandler},
+                                       {5U, UART5_IRQHandler},
+                                       {6U, USART6_IRQHandler},
+                                       {7U, UART7_IRQHandler},
+                                       {8U, UART8_IRQHandler}}};
+#else
+  const std::array<Served, 6> vectors{{{1U, USART1_IRQHandler},
+                                       {2U, USART2_IRQHandler},
+                                       {3U, USART3_IRQHandler},
+                                       {4U, UART4_IRQHandler},
+                                       {5U, UART5_IRQHandler},
+                                       {stm::kLpuart1, LPUART1_IRQHandler}}};
+#endif
+  for (const Served& v : vectors) {
+    Fresh();
+    stm::UartConfig c{};
+    c.instance = v.instance;
+    c.tx = PinId{GpioPort::A, 2U, 7U};
+    c.rx = PinId{GpioPort::A, 3U, 7U};
+    stm::Uart uart{c};
+    KB_REQUIRE(uart.EnsureReady() == Status::Ok);
+    USART_TypeDef& u = kb_fake_usart[(v.instance == stm::kLpuart1) ? 11U : v.instance];
+#if defined(KB_FAKE_STM32F4)
+    u.SR = USART_SR_RXNE;
+    u.DR.rx = 0x5AU;
+#else
+    u.ISR = USART_ISR_RXNE_RXFNE;
+    u.RDR = 0x5AU;
+#endif
+    v.handler();
+#if defined(KB_FAKE_STM32F4)
+    u.SR = 0U; // only the handler can have taken the byte
+#else
+    u.ISR = 0U; // only the handler can have taken the byte
+#endif
+    std::array<uint8_t, 1> rx{};
+    KB_CHECK_EQ(uart.Read(rx, kb::Milliseconds{2U}).ValueOr(0U), 1U);
+    KB_CHECK_EQ(rx[0], 0x5AU);
+  }
+}
+
+KB_TEST("vectors: with every ADC instance open, each ADC handler serves exactly its own") {
+  Fresh();
+  struct Shared {
+    void (*handler)(void);
+    uint32_t instances;
+  };
+#if defined(KB_FAKE_STM32F4)
+  constexpr uint8_t kInstances = 3U;
+  const std::array<Shared, 1> vectors{{{ADC_IRQHandler, 3U}}};
+#else
+  constexpr uint8_t kInstances = 5U;
+  const std::array<Shared, 4> vectors{{{ADC1_2_IRQHandler, 2U},
+                                       {ADC3_IRQHandler, 1U},
+                                       {ADC4_IRQHandler, 1U},
+                                       {ADC5_IRQHandler, 1U}}};
+#endif
+  std::array<std::optional<stm::AdcChannel>, 5> channels{};
+  for (uint8_t i = 0U; i < kInstances; ++i) {
+    stm::AdcConfig c{};
+    c.instance = static_cast<uint8_t>(i + 1U);
+    c.channel = 1U;
+    channels[i].emplace(c);
+    KB_REQUIRE(channels[i]->EnsureReady() == Status::Ok);
+  }
+  for (const Shared& v : vectors) {
+    const uint32_t before = fake::Calls("HAL_ADC_IRQHandler");
+    v.handler();
+    KB_CHECK_EQ(fake::Calls("HAL_ADC_IRQHandler") - before, v.instances);
+  }
+}
+
+KB_TEST("vectors: every vector of an open CAN controller runs the HAL's CAN handler") {
+#if defined(KB_FAKE_STM32F4)
+  const std::array<Served, 9> vectors{{{1U, CAN1_TX_IRQHandler},
+                                       {1U, CAN1_RX0_IRQHandler},
+                                       {1U, CAN1_SCE_IRQHandler},
+                                       {2U, CAN2_TX_IRQHandler},
+                                       {2U, CAN2_RX0_IRQHandler},
+                                       {2U, CAN2_SCE_IRQHandler},
+                                       {3U, CAN3_TX_IRQHandler},
+                                       {3U, CAN3_RX0_IRQHandler},
+                                       {3U, CAN3_SCE_IRQHandler}}};
+  const char* const hal = "HAL_CAN_IRQHandler";
+#else
+  const std::array<Served, 3> vectors{
+      {{1U, FDCAN1_IT0_IRQHandler}, {2U, FDCAN2_IT0_IRQHandler}, {3U, FDCAN3_IT0_IRQHandler}}};
+  const char* const hal = "HAL_FDCAN_IRQHandler";
+#endif
+  for (const Served& v : vectors) {
+    Fresh();
+    stm::CanConfig c{};
+    c.controller = v.instance;
+    c.tx = PinId{GpioPort::A, 12U, 9U};
+    c.rx = PinId{GpioPort::A, 11U, 9U};
+    c.bitrate = 500000U;
+    stm::CanController can{c};
+    KB_REQUIRE(can.EnsureReady() == Status::Ok);
+    const uint32_t before = fake::Calls(hal);
+    v.handler();
+    KB_CHECK_EQ(fake::Calls(hal) - before, 1U);
+  }
 }

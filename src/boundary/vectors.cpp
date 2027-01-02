@@ -346,6 +346,23 @@ void CAN2_SCE_IRQHandler(void) {
 }
 #endif
 #endif
+#if defined(CAN3)
+#if !defined(KB_PORT_STM32_NO_CAN3_TX_IRQHandler)
+void CAN3_TX_IRQHandler(void) {
+  port::HandleCanIrq(3U);
+}
+#endif
+#if !defined(KB_PORT_STM32_NO_CAN3_RX0_IRQHandler)
+void CAN3_RX0_IRQHandler(void) {
+  port::HandleCanIrq(3U);
+}
+#endif
+#if !defined(KB_PORT_STM32_NO_CAN3_SCE_IRQHandler)
+void CAN3_SCE_IRQHandler(void) {
+  port::HandleCanIrq(3U);
+}
+#endif
+#endif
 
 // DMA interrupts (dma.hpp): F4 and H7 streams 0 to 7, G4 and L4 channels 1 to 8, as the device has
 // them.

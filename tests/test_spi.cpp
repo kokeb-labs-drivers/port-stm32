@@ -322,3 +322,88 @@ KB_TEST("spi: an interrupt of an instance the port does not own is switched off"
   stm::HandleSpiIrq(3U);
   KB_CHECK(!fake::IrqEnabled(SPI3_IRQn));
 }
+
+KB_TEST("spi: a transfer longer than one HAL call is split, chip select held across the parts") {
+  Fresh();
+  SystemCoreClock = 640000000U;
+  stm::SpiBus bus{BusConfig()};
+  stm::SpiDevice dev{bus, DevConfig()};
+  KB_REQUIRE(dev.EnsureReady() == Status::Ok);
+  static std::array<uint8_t, 65535U + 10U> tx{};
+  const uint32_t transfers = fake::SpiTransfers();
+  const std::size_t writes = fake::GpioWrites().size();
+  KB_CHECK_EQ(dev.Transfer(std::span<const uint8_t>{tx}.first(65535U), {}), Status::Ok);
+  KB_CHECK_EQ(fake::SpiTransfers(), transfers + 1U);
+  KB_CHECK_EQ(dev.Transfer(tx, {}), Status::Ok);
+  KB_CHECK_EQ(fake::SpiTransfers(), transfers + 3U);
+  KB_CHECK_EQ(fake::SpiSent().size(), 65535U + 65545U); // every byte once
+  const std::vector<fake::GpioWrite> want{
+      {kPortB, 6, false}, {kPortB, 6, true}, {kPortB, 6, false}, {kPortB, 6, true}};
+  const std::vector<fake::GpioWrite> got(
+      fake::GpioWrites().begin() + static_cast<std::ptrdiff_t>(writes), fake::GpioWrites().end());
+  KB_CHECK(got == want);
+}
+
+KB_TEST("spi: chip select is a push-pull output, released high") {
+  Fresh();
+  SystemCoreClock = 640000000U;
+  stm::SpiBus bus{BusConfig()};
+  stm::SpiDevice dev{bus, DevConfig()};
+  KB_REQUIRE(dev.EnsureReady() == Status::Ok);
+  KB_CHECK_EQ(fake::ModeOf(kPortB, 6), GPIO_MODE_OUTPUT_PP);
+  KB_CHECK_EQ(fake::Driven(kPortB, 6), 1);
+}
+
+KB_TEST("spi: without DMA the bus says so in its capabilities and limits; Release ends it") {
+  Fresh();
+  SystemCoreClock = 640000000U;
+  stm::SpiBus bus{BusConfig()};
+  KB_REQUIRE(bus.EnsureReady() == Status::Ok);
+  const kb::dma::Capabilities c = bus.Capabilities();
+  KB_CHECK_EQ(c.mode, kb::dma::TransferMode::Interrupt);
+  KB_CHECK(!c.confirmed_abort);
+  KB_CHECK(!c.zero_copy);
+  KB_CHECK_EQ(c.max_frame_bytes, stm::kSpiNoDmaMaxFrame);
+  KB_CHECK_EQ(c.staging_bytes, 0U);
+  KB_CHECK_EQ(c.align_bytes, 1U);
+  const kb::dma::BusLimits l = bus.Limits();
+  KB_CHECK_EQ(l.max_frame_dma, 0U);
+  KB_CHECK_EQ(l.rx_length_multiple, 1U);
+  KB_CHECK_EQ(l.align_bytes, 1U);
+  KB_CHECK_EQ(bus.Recover(), Status::Ok);
+  KB_CHECK(bus.LastError().IsOk());
+  KB_CHECK_EQ(bus.Release(), Status::Ok);
+  KB_CHECK(!bus.IsReady());
+}
+
+KB_TEST("spi: a MISO pin that does not exist refuses the bus") {
+  Fresh();
+  stm::SpiBusConfig c{};
+  c.instance = 1U;
+  c.sck = PinId{GpioPort::A, 5U, 5U};
+  c.mosi = PinId{GpioPort::A, 7U, 5U};
+  c.miso = PinId{GpioPort::A, 16U, 5U};
+  stm::SpiBus bus{c};
+  KB_CHECK_EQ(bus.EnsureReady(), Status::InvalidArgument);
+}
+
+KB_TEST("spi: the prescaler is found down to a 1 Hz clock from a 1 Hz kernel") {
+  bool ok = false;
+  KB_CHECK_EQ(stm::SpiPrescalerExponent(1U, 1U, ok), 0U);
+  KB_CHECK(ok);
+}
+
+KB_TEST("spi: a receive-only SPI bus starts; a mosi pin on a missing port does not") {
+  Fresh();
+  stm::SpiBusConfig s{};
+  s.instance = 1U;
+  s.sck = PinId{GpioPort::A, 5U, 5U};
+  s.miso = PinId{GpioPort::A, 6U, 5U};
+  {
+    stm::SpiBus receive_only{s};
+    KB_CHECK_EQ(receive_only.EnsureReady(), Status::Ok);
+  }
+  s.mosi = PinId{GpioPort::A, 16U, 5U};
+  stm::SpiBus bad{s};
+  KB_CHECK_EQ(bad.EnsureReady(), Status::InvalidArgument);
+}

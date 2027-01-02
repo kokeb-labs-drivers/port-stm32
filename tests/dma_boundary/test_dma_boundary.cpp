@@ -354,7 +354,7 @@ KB_TEST("dma boundary: the stop bound is 10 us of cycles, never below 1024") {
 // --- SPI by DMA ----------------------------------------------------------------------------------
 
 namespace {
-constexpr uint8_t kSpiCount = 4U; // SPI1 to SPI4 of the fake device
+constexpr uint8_t kSpiCount = kF4 ? 6U : 4U; // the SPIs of the fake device
 
 void ClearSpi() {
   Clear();
@@ -368,7 +368,7 @@ KB_TEST("spi dma boundary: the data register of each instance; none for a missin
     KB_CHECK_EQ(sdk::SpiDmaTxRegister(i), want);
     KB_CHECK_EQ(sdk::SpiDmaRxRegister(i), want);
   }
-  for (const uint8_t missing : {uint8_t{0U}, uint8_t{5U}, uint8_t{7U}}) {
+  for (const uint8_t missing : {uint8_t{0U}, uint8_t{kF4 ? 7U : 5U}, uint8_t{7U}}) {
     KB_CHECK_EQ(sdk::SpiDmaTxRegister(missing), 0U);
     KB_CHECK_EQ(sdk::SpiDmaRxRegister(missing), 0U);
   }
@@ -505,4 +505,181 @@ KB_TEST("adc stream boundary: length, data register, DMA bits, overrun, stop and
     KB_CHECK_EQ(sdk::AdcStreamStop(missing), kIllegal);
     KB_CHECK_EQ(sdk::AdcStreamClose(missing), kIllegal);
   }
+}
+
+KB_TEST("adc stream boundary: the channels are ranked in order, with the scan Init and clock") {
+  const std::array<uint8_t, 16> channels{15U, 14U, 13U, 12U, 11U, 10U, 9U, 8U,
+                                         7U,  6U,  5U,  4U,  3U,  2U,  1U, 0U};
+#if defined(KB_FAKE_STM32F4)
+  const std::array<uint32_t, 16> ranks{1U, 2U,  3U,  4U,  5U,  6U,  7U,  8U,
+                                       9U, 10U, 11U, 12U, 13U, 14U, 15U, 16U};
+  const std::array<const char*, 3> clocks{"ADC1", "ADC2", "ADC3"};
+#else
+  const std::array<uint32_t, 16> ranks{
+      ADC_REGULAR_RANK_1,  ADC_REGULAR_RANK_2,  ADC_REGULAR_RANK_3,  ADC_REGULAR_RANK_4,
+      ADC_REGULAR_RANK_5,  ADC_REGULAR_RANK_6,  ADC_REGULAR_RANK_7,  ADC_REGULAR_RANK_8,
+      ADC_REGULAR_RANK_9,  ADC_REGULAR_RANK_10, ADC_REGULAR_RANK_11, ADC_REGULAR_RANK_12,
+      ADC_REGULAR_RANK_13, ADC_REGULAR_RANK_14, ADC_REGULAR_RANK_15, ADC_REGULAR_RANK_16};
+  const std::array<const char*, 5> clocks{"ADC12", "ADC12", "ADC345", "ADC345", "ADC345"};
+#endif
+  for (uint8_t n = 1U; n <= clocks.size(); ++n) {
+    ClearAdc();
+    KB_CHECK_EQ(sdk::AdcStreamOpen(n, channels, stm::AdcSampling::Short, 0x0340U), stm::hal::kOk);
+    for (const char* name : {"ADC1", "ADC2", "ADC3", "ADC12", "ADC345"}) {
+      KB_CHECK_EQ(fake::ClockEnabled(name), std::strcmp(name, clocks[n - 1U]) == 0);
+    }
+    const ADC_InitTypeDef& i = fake::AdcInit();
+    KB_CHECK_EQ(i.ClockPrescaler, ADC_CLOCK_SYNC_PCLK_DIV4);
+    KB_CHECK_EQ(i.ContinuousConvMode, DISABLE); // one pass per trigger
+    KB_CHECK_EQ(i.DiscontinuousConvMode, DISABLE);
+    KB_CHECK_EQ(i.ExternalTrigConv, 0x0340U);
+    KB_CHECK_EQ(i.ExternalTrigConvEdge, ADC_EXTERNALTRIGCONVEDGE_RISING);
+    KB_CHECK_EQ(i.NbrOfConversion, 16U);
+    KB_CHECK_EQ(i.EOCSelection, ADC_EOC_SEQ_CONV);
+    KB_CHECK_EQ(i.Resolution, ADC_RESOLUTION_12B);
+    KB_CHECK_EQ(i.DataAlign, ADC_DATAALIGN_RIGHT);
+    KB_CHECK_EQ(i.DMAContinuousRequests, ENABLE); // requests go on: the ring is circular
+#if defined(KB_FAKE_STM32F4)
+    KB_CHECK_EQ(i.ScanConvMode, ENABLE);
+#else
+    KB_CHECK_EQ(i.ScanConvMode, ADC_SCAN_ENABLE);
+    KB_CHECK_EQ(i.Overrun, ADC_OVR_DATA_PRESERVED); // an overrun stops the requests visibly
+    KB_CHECK_EQ(i.LowPowerAutoWait, DISABLE);
+    KB_CHECK_EQ(i.OversamplingMode, DISABLE);
+#endif
+    KB_REQUIRE(fake::AdcConfs().size() == 16U);
+    for (std::size_t r = 0U; r < 16U; ++r) {
+      const ADC_ChannelConfTypeDef& c = fake::AdcConfs()[r];
+#if defined(KB_FAKE_STM32F4)
+      KB_CHECK_EQ(c.Channel, uint32_t{channels[r]});
+#else
+      KB_CHECK_EQ(c.Channel, __LL_ADC_DECIMAL_NB_TO_CHANNEL(uint32_t{channels[r]}));
+      KB_CHECK_EQ(c.SingleDiff, ADC_SINGLE_ENDED);
+      KB_CHECK_EQ(c.OffsetNumber, ADC_OFFSET_NONE);
+#endif
+      KB_CHECK_EQ(c.Rank, ranks[r]);
+    }
+    KB_CHECK_EQ(sdk::AdcStreamClose(n), stm::hal::kOk);
+  }
+}
+
+// --- data cache and MPU
+// ----------------------------------------------------------------------------
+
+KB_TEST("dma boundary: cache maintenance by 32-byte line, whole range, only with the cache on") {
+  for (const bool invalidate : {false, true}) {
+    const auto run = [invalidate](std::uintptr_t address, std::size_t bytes) {
+      kb_fake_scb.DCCMVAC = {};
+      kb_fake_scb.DCIMVAC = {};
+      kb_fake_scb.DCCMVAC.count = 0U;
+      kb_fake_scb.DCIMVAC.count = 0U;
+      if (invalidate) {
+        sdk::CacheInvalidate(address, bytes);
+        KB_CHECK_EQ(kb_fake_scb.DCCMVAC.count, 0U);
+        return kb_fake_scb.DCIMVAC;
+      }
+      sdk::CacheClean(address, bytes);
+      KB_CHECK_EQ(kb_fake_scb.DCIMVAC.count, 0U);
+      return kb_fake_scb.DCCMVAC;
+    };
+    kb_fake_scb.CCR = 0U;
+    KB_CHECK_EQ(run(0x24000000U, 64U).count, 0U); // cache off
+    kb_fake_scb.CCR = 1U << 16U;
+    KB_CHECK_EQ(run(0x24000001U, 0U).count, 0U); // nothing, unaligned too
+    KB_CHECK_EQ(run(0x24000000U, 1U).count, 1U);
+    KbFakeCacheLog log = run(0x24000000U, 64U);
+    KB_CHECK_EQ(log.count, 2U);
+    KB_CHECK_EQ(log.line[0], 0x24000000U);
+    KB_CHECK_EQ(log.line[1], 0x24000020U);
+    log = run(0x2400001FU, 2U); // two bytes over a line boundary: both lines
+    KB_CHECK_EQ(log.count, 2U);
+    KB_CHECK_EQ(log.line[0], 0x24000000U);
+    KB_CHECK_EQ(log.line[1], 0x24000020U);
+  }
+  KB_CHECK(sdk::DataCacheOn());
+  kb_fake_scb.CCR = 0U;
+  KB_CHECK(!sdk::DataCacheOn());
+}
+
+namespace {
+// An MPU region of 2^log2 bytes with the given attributes (ARMv7-M RASR).
+void Region(uint32_t n, uint32_t base, uint32_t log2, uint32_t tex, bool c, uint32_t srd = 0U,
+            bool enabled = true) {
+  kb_fake_mpu.RBAR.region[n] = base | n;
+  kb_fake_mpu.RASR.region[n] = ((log2 - 1U) << 1U) | (srd << 8U) | (c ? (1U << 17U) : 0U) |
+                               (tex << 19U) | (enabled ? 1U : 0U);
+}
+void MpuOn(uint32_t regions) {
+  for (uint32_t n = 0U; n < 16U; ++n) {
+    kb_fake_mpu.RBAR.region[n] = 0U;
+    kb_fake_mpu.RASR.region[n] = 0U;
+  }
+  kb_fake_mpu.TYPE = regions << 8U;
+  kb_fake_mpu.CTRL = 1U;
+}
+} // namespace
+
+KB_TEST("dma boundary: a window is uncached only where the deciding MPU region says so") {
+  constexpr uint32_t kBase = 0x30000000U;
+  const auto uncached = [](uint32_t base, std::size_t size) {
+    return sdk::MpuUncached(base, size);
+  };
+  MpuOn(8U);
+  KB_CHECK(!uncached(kBase, 32U));   // no region: the default map is cached
+  Region(0U, kBase, 15U, 1U, false); // 32 KiB, normal non-cacheable
+  KB_CHECK(uncached(kBase, 32768U));
+  KB_CHECK(uncached(kBase + 32736U, 32U));  // the last line
+  KB_CHECK(!uncached(kBase + 32736U, 33U)); // one byte past the region
+  KB_CHECK(!uncached(kBase - 32U, 64U));
+  kb_fake_mpu.CTRL = 0U;
+  KB_CHECK(!uncached(kBase, 32U));
+  kb_fake_mpu.CTRL = 1U;
+  Region(0U, kBase, 15U, 0U, false); // device or strongly ordered
+  KB_CHECK(uncached(kBase, 32U));
+  Region(0U, kBase, 15U, 2U, false); // TEX 010: not one of the uncached types
+  KB_CHECK(!uncached(kBase, 32U));
+  Region(0U, kBase, 15U, 1U, true); // cacheable
+  KB_CHECK(!uncached(kBase, 32U));
+  Region(0U, kBase, 15U, 0U, true);
+  KB_CHECK(!uncached(kBase, 32U));
+  Region(0U, kBase, 15U, 1U, false, 1U); // a disabled sub-region: not counted
+  KB_CHECK(!uncached(kBase, 32U));
+  Region(0U, kBase, 15U, 1U, false, 0U, false); // region off
+  KB_CHECK(!uncached(kBase, 32U));
+  // The highest-numbered region that covers the window decides.
+  Region(0U, kBase, 15U, 1U, false);
+  Region(1U, kBase, 15U, 1U, true);
+  KB_CHECK(!uncached(kBase, 32U));
+  Region(1U, kBase, 15U, 1U, false);
+  Region(0U, kBase, 15U, 1U, true);
+  KB_CHECK(uncached(kBase, 32U));
+  // A later region that does not cover it, or is off, changes nothing.
+  Region(2U, kBase + 0x10000U, 15U, 1U, true);
+  Region(3U, kBase, 15U, 1U, true, 0U, false);
+  KB_CHECK(uncached(kBase, 32U));
+  // Only the regions the MPU has are read.
+  MpuOn(8U);
+  Region(8U, kBase, 15U, 1U, false);
+  KB_CHECK(!uncached(kBase, 32U));
+  MpuOn(16U);
+  Region(15U, kBase, 15U, 1U, false);
+  KB_CHECK(uncached(kBase, 32U));
+}
+
+KB_TEST("dma boundary: sub-priority 0, no FIFO, and the stop bound above its floor is exact") {
+  for (const Stream& s : AllStreams()) {
+    Clear();
+    sdk::DmaIrqPriority(s.engine, s.stream, 3U);
+    KB_CHECK_EQ(fake::IrqSubPriority(kIrqs[s.index]), 0U);
+#if defined(KB_FAKE_STM32F4)
+    kb_fake_dma_stream[s.index].FCR = 0x21U; // left by a previous owner, FIFO error interrupt on
+    const auto dir = d::Direction::FromDevice;
+    KB_CHECK_EQ(sdk::DmaConfigure(Program(s, DmaWidth::Byte, dir, d::ChannelMode::Normal,
+                                          d::ChannelPriority::Low, 1U)),
+                stm::hal::kOk);
+    KB_CHECK_EQ(kb_fake_dma_stream[s.index].FCR, 0U);
+#endif
+  }
+  SystemCoreClock = 102500000U; // 10 us is 1025 cycles
+  KB_CHECK_EQ(sdk::DmaStopBoundCycles(), 1025U);
 }

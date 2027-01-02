@@ -3,6 +3,8 @@
 // recovery.
 // Test code. SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Kokeb Labs
+#include <array>
+
 #include "support.hpp"
 
 namespace {
@@ -534,33 +536,80 @@ constexpr bool Feasible(uint64_t p, uint32_t kernel, uint32_t bus) {
 }
 } // namespace
 
-KB_TEST("i2c timing: the smallest prescaler that fits, with every field at its "
-        "minimum or split") {
+namespace {
+// The result of ComputeI2cTiming against the specification's times, computed apart from the port.
+void CheckTiming(uint32_t kernel, uint32_t bus) {
+  uint32_t first = 16U; // PRESC is 4 bits
+  for (uint32_t p = 0U; (p < 16U) && (first == 16U); ++p) {
+    first = Feasible(p, kernel, bus) ? p : first;
+  }
+  bool ok = false;
+  const stm::I2cTiming t = stm::ComputeI2cTiming(kernel, bus, ok);
+  KB_CHECK_EQ(ok, (first < 16U) && (kernel >= (4U * bus)));
+  if (!ok) {
+    return;
+  }
+  const SpecTimes s = SpecOf(bus);
+  KB_CHECK_EQ(t.presc, first);
+  KB_CHECK_EQ(uint64_t{t.scldel} + 1U, Ticks(first, kernel, s.rise + s.setup));
+  KB_CHECK_EQ(uint64_t{t.sdadel}, Ticks(first, kernel, s.fall));
+  const uint64_t period = kernel / ((first + 1U) * uint64_t{bus});
+  KB_CHECK_EQ(uint64_t{t.scll} + 1U + t.sclh + 1U, period);
+  const uint64_t spare = period - Ticks(first, kernel, s.low) - Ticks(first, kernel, s.high);
+  KB_CHECK_EQ(uint64_t{t.scll} + 1U, Ticks(first, kernel, s.low) + (spare / 2U));
+}
+} // namespace
+
+KB_TEST("i2c timing: the smallest prescaler that fits, with every field at its minimum or split") {
   const std::array<uint32_t, 10> kernels{4000000U,  8000000U,  16000000U,  32000000U,  42000000U,
                                          48000000U, 64000000U, 170000000U, 240000000U, 550000000U};
   const std::array<uint32_t, 9> buses{10000U,  50000U,  99999U,  100000U, 100001U,
                                       250000U, 400000U, 400001U, 1000000U};
   for (const uint32_t kernel : kernels) {
     for (const uint32_t bus : buses) {
-      uint32_t first = 16U; // PRESC is 4 bits
-      for (uint32_t p = 0U; (p < 16U) && (first == 16U); ++p) {
-        first = Feasible(p, kernel, bus) ? p : first;
-      }
-      bool ok = false;
-      const stm::I2cTiming t = stm::ComputeI2cTiming(kernel, bus, ok);
-      KB_CHECK_EQ(ok, (first < 16U) && (kernel >= (4U * bus)));
-      if (!ok) {
-        continue;
-      }
-      const SpecTimes s = SpecOf(bus);
-      KB_CHECK_EQ(t.presc, first);
-      KB_CHECK_EQ(uint64_t{t.scldel} + 1U, Ticks(first, kernel, s.rise + s.setup));
-      KB_CHECK_EQ(uint64_t{t.sdadel}, Ticks(first, kernel, s.fall));
-      const uint64_t period = kernel / ((first + 1U) * uint64_t{bus});
-      KB_CHECK_EQ(uint64_t{t.scll} + 1U + t.sclh + 1U, period);
-      const uint64_t spare = period - Ticks(first, kernel, s.low) - Ticks(first, kernel, s.high);
-      KB_CHECK_EQ(uint64_t{t.scll} + 1U, Ticks(first, kernel, s.low) + (spare / 2U));
+      CheckTiming(kernel, bus);
     }
+  }
+}
+
+KB_TEST(
+    "i2c: the recovery waveform: lines released high, nine low-high clocks, then SDA low-high") {
+  Fresh();
+  stm::I2cController bus{Config()};
+  KB_REQUIRE(bus.EnsureReady() == Status::Ok);
+  fake::ForceLevel(kPortB, 8, 1);
+  fake::ForceLevel(kPortB, 9, 0); // SDA never released
+  const std::size_t before = fake::GpioWrites().size();
+  KB_CHECK_EQ(bus.RecoverBus(), Status::BusError);
+  std::vector<fake::GpioWrite> want{{kPortB, 8, true}, {kPortB, 9, true}};
+  for (int i = 0; i < 9; ++i) {
+    want.push_back({kPortB, 8, false});
+    want.push_back({kPortB, 8, true});
+  }
+  want.push_back({kPortB, 9, false});
+  want.push_back({kPortB, 9, true});
+  const std::vector<fake::GpioWrite> got(
+      fake::GpioWrites().begin() + static_cast<std::ptrdiff_t>(before), fake::GpioWrites().end());
+  KB_CHECK(got == want);
+}
+
+KB_TEST("i2c timing: inputs on the edge of a field width or of a specification time") {
+  struct Case {
+    uint32_t kernel;
+    uint32_t bus;
+  };
+  // 4 ticks a period; SCLDEL at 16; SCLL at 256; no prescaler below 16 fits; exact tick counts.
+  const std::array<Case, 9> cases{{{400000U, 99999U},
+                                   {430000U, 99999U},
+                                   {25000000U, 25000U},
+                                   {51000000U, 10000U},
+                                   {46000000U, 10000U},
+                                   {82000000U, 10000U},
+                                   {10000000U, 100000U},
+                                   {10000000U, 400000U},
+                                   {50000000U, 1000000U}}};
+  for (const Case& c : cases) {
+    CheckTiming(c.kernel, c.bus);
   }
 }
 
@@ -580,8 +629,7 @@ KB_TEST("i2c: the first and last value of each argument range is accepted") {
   KB_CHECK_EQ(bus.Read(stm::kI2cFirstAddress, longest), Status::Ok);
 }
 
-KB_TEST("i2c: recovery sends nine clocks while SDA stays low, none otherwise, "
-        "then a STOP") {
+KB_TEST("i2c: recovery sends nine clocks while SDA stays low, none otherwise, then a STOP") {
   Fresh();
   stm::I2cController bus{Config()};
   KB_REQUIRE(bus.EnsureReady() == Status::Ok);
@@ -603,4 +651,89 @@ KB_TEST("i2c: recovery sends nine clocks while SDA stays low, none otherwise, "
   fake::ForceLevel(kPortB, 8, 0); // SCL held low: nothing can be clocked
   KB_CHECK_EQ(writes(Status::BusError), idle);
   KB_CHECK_EQ(bus.Stats().scl_held, 1U);
+}
+
+KB_TEST("i2c: F4 has no fast-mode plus, one hertz above 400 kHz included") {
+  Fresh();
+  stm::I2cConfig c = Config();
+  c.clock_hz = 400001U;
+  stm::I2cController bus{c};
+  KB_CHECK_EQ(bus.EnsureReady(), kF4 ? Status::InvalidArgument : Status::Ok);
+}
+
+namespace {
+struct RecoveryPins {
+  uint32_t writes{0U};
+  uint32_t push_pull{0U};
+};
+void CheckOpenDrain(void* context) {
+  auto& seen = *static_cast<RecoveryPins*>(context);
+  ++seen.writes;
+  for (const int pin : {8, 9}) {
+    if (fake::ModeOf(kPortB, pin) == GPIO_MODE_OUTPUT_PP) {
+      ++seen.push_pull;
+    }
+  }
+}
+} // namespace
+
+KB_TEST("i2c: recovery drives SCL and SDA only as open-drain outputs, never push-pull") {
+  Fresh();
+  stm::I2cController bus{Config()};
+  KB_REQUIRE(bus.EnsureReady() == Status::Ok);
+  fake::ForceLevelFor(kPortB, 9, 0, 3U); // a slave holds SDA for a few clocks
+  RecoveryPins seen{};
+  for (int i = 0; i < 64; ++i) { // a hook runs once: one per write
+    fake::Hook("HAL_GPIO_WritePin", CheckOpenDrain, &seen);
+  }
+  KB_CHECK_EQ(bus.RecoverBus(), Status::Ok);
+  KB_CHECK(seen.writes > 4U); // the clocks and the STOP
+  KB_CHECK_EQ(seen.push_pull, 0U);
+}
+
+KB_TEST("i2c timing: the register field widths are the limits (PRESC, SCLDEL, SCLL)") {
+  struct Case {
+    uint32_t kernel, bus, presc, scldel, sdadel, sclh, scll;
+  };
+  // Worked from the specification's times: a period exactly low + high, SCLDEL
+  // at its 16th step, SCLL at 256 and next to it.
+  constexpr std::array<Case, 4> kFits{{{400000U, 99999U, 0U, 0U, 1U, 1U, 1U},
+                                       {25000000U, 25000U, 1U, 15U, 4U, 245U, 253U},
+                                       {51000000U, 10000U, 9U, 6U, 2U, 253U, 255U},
+                                       {46000000U, 10000U, 9U, 5U, 2U, 228U, 230U}}};
+  for (const Case& c : kFits) {
+    bool ok = false;
+    const stm::I2cTiming t = stm::ComputeI2cTiming(c.kernel, c.bus, ok);
+    KB_CHECK(ok);
+    KB_CHECK_EQ(t.presc, c.presc);
+    KB_CHECK_EQ(t.scldel, c.scldel);
+    KB_CHECK_EQ(t.sdadel, c.sdadel);
+    KB_CHECK_EQ(t.sclh, c.sclh);
+    KB_CHECK_EQ(t.scll, c.scll);
+  }
+  bool ok = true;
+  static_cast<void>(stm::ComputeI2cTiming(82000000U, 10000U,
+                                          ok)); // would need a 17th prescaler
+  KB_CHECK(!ok);
+  ok = true;
+  static_cast<void>(
+      stm::ComputeI2cTiming(430000U, 99999U, ok)); // the period is shorter than low + high
+  KB_CHECK(!ok);
+}
+
+KB_TEST("i2c timing: a field of one tick, the smallest each side of SCL can have, is accepted") {
+  struct Case {
+    uint32_t kernel, bus, sdadel, sclh, scll;
+  };
+  constexpr std::array<Case, 2> kFits{{{40000U, 10000U, 1U, 1U, 1U}, // low and high one tick each
+                                       {1600000U, 400000U, 1U, 0U, 2U}}}; // SCLH one tick
+  for (const Case& c : kFits) {
+    bool ok = false;
+    const stm::I2cTiming t = stm::ComputeI2cTiming(c.kernel, c.bus, ok);
+    KB_CHECK(ok);
+    KB_CHECK_EQ(t.presc, 0U);
+    KB_CHECK_EQ(t.sdadel, c.sdadel);
+    KB_CHECK_EQ(t.sclh, c.sclh);
+    KB_CHECK_EQ(t.scll, c.scll);
+  }
 }
