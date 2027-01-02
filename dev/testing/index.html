@@ -1472,12 +1472,20 @@ families define on different lines separately.</p>
 <td>The DMA layer: B31 (a flag with nothing in flight cleared, counted, no re-entry), B32 (NVIC priority read back), B33 (conversion count against the frame, one-shot fallback), the SPI order, errors, quarantine and recovery, the ADC stream's supervision, overrun, seqlock and start rules</td>
 </tr>
 <tr>
+<td><code>test_release.cpp</code></td>
+<td>After <code>Release()</code> or <code>DisableInterrupt()</code> objects refuse calls, and a released input leaves a shared EXTI line alone</td>
+</tr>
+<tr>
 <td><code>test_vectors.cpp</code></td>
-<td>Each vector of <code>src/boundary/vectors.cpp</code> reaches the instance its name says (the DMA vectors are in <code>tests/dma_boundary</code>)</td>
+<td>Each vector of <code>src/boundary/vectors.cpp</code> reaches the instance its name says, unowned and open (the DMA vectors are in <code>tests/dma_boundary</code>)</td>
+</tr>
+<tr>
+<td><code>test_wiring.cpp</code></td>
+<td>Every instance the fake devices have: its clock, NVIC lines and priority, pins and the HAL Init fields of its configuration</td>
 </tr>
 <tr>
 <td><code>kb_port_stm32_dma_boundary_tests_g4</code>, <code>_f4</code></td>
-<td>The real DMA, SPI-by-DMA and ADC-stream boundary over fake registers: stream or channel selection, control words, flag and clear bits, NVIC lines</td>
+<td>The real DMA, SPI-by-DMA and ADC-stream boundary over fake registers: stream or channel selection, control words, flag and clear bits, NVIC lines, data-cache maintenance and the MPU check</td>
 </tr>
 <tr>
 <td><code>test_watchdog.cpp</code></td>
@@ -1568,7 +1576,7 @@ on the firmware before this check existed, it reports every vector as weak.</p>
 <tr>
 <td><code>ci-mutation.yml</code></td>
 <td><code>ru-mutation</code></td>
-<td>Mutation testing of <code>inc/</code> and <code>src/</code>, report only: changed lines on a pull request, everything on <code>main</code> and tags</td>
+<td>Mutation testing of <code>inc/</code> and <code>src/</code>, failing below an 80 % kill rate (<code>_config/mutation-equivalents.yml</code> lists the mutants that cannot change behaviour): changed lines on a pull request, everything on <code>main</code> and tags</td>
 </tr>
 <tr>
 <td><code>ci-sbom.yml</code></td>

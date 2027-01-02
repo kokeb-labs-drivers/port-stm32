@@ -1125,10 +1125,32 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#added" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
       
     </span>
   </a>
@@ -1175,7 +1197,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1186,7 +1208,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed" class="md-nav__link">
+  <a href="#fixed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -1276,10 +1298,32 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#added" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
       
     </span>
   </a>
@@ -1326,7 +1370,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1337,7 +1381,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed" class="md-nav__link">
+  <a href="#fixed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -1409,15 +1453,30 @@
 <p>All notable changes of port-stm32. The format follows Keep a Changelog; versions follow Semantic Versioning (before
 1.0 a minor version may break).</p>
 <h2 id="unreleased">[Unreleased]<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>bxCAN controller 3 (F4 devices with CAN3) had no interrupt handlers: the port enabled its TX, RX0 and SCE lines, so
+  the first interrupt ran the startup file's <code>Default_Handler</code>. <code>CAN3_TX_IRQHandler</code>, <code>CAN3_RX0_IRQHandler</code> and
+  <code>CAN3_SCE_IRQHandler</code> are now defined. Not verified on a target.</li>
+<li>The compile-fail tests could fail at random under <code>ctest -j</code> (<code>ninja: error: opening deps log</code>), which the mutation
+  job counted as kills. They now run one at a time.</li>
+</ul>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
+<li>Host tests that check, for every instance the fake devices have, the clock, NVIC lines, pins and HAL Init fields of
+  each configuration, and the H7 data-cache maintenance and MPU check over fake SCB and MPU registers.</li>
 <li>Host tests of the real DMA, SPI-by-DMA and ADC-stream boundary (<code>tests/dma_boundary</code>) and of the vector table.</li>
 <li>A weekly scan of the pinned HAL, CMSIS and FreeRTOS commits for known vulnerabilities, and <code>vendor.lock</code>, which lists
   them for it. The SBOM check compares it with the pins in <code>cmake/</code>.</li>
 <li>CI quality gates: an SPDX SBOM with the vendored kb-core and the pinned HAL, CMSIS and FreeRTOS commits;
-  mutation testing (report only); a libFuzzer target for the CAN receive path on FDCAN and bxCAN (<code>tests/fuzz</code>,
+  mutation testing; a libFuzzer target for the CAN receive path on FDCAN and bxCAN (<code>tests/fuzz</code>,
   replayed by CTest); MC/DC gated at 84 %; a reproducible-build check of the G4 and H7 firmware and size,
   stack-frame and no-heap budgets of the port's objects (<code>tools/arm_checks.sh</code>, <code>KB_PORT_STM32_STACK_USAGE</code>).</li>
+</ul>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The mutation job gates at an 80 % kill rate (level standard) instead of reporting only; mutants that cannot change
+  behaviour are listed with their reason in <code>_config/mutation-equivalents.yml</code>.</li>
 </ul>
 <h2 id="010-rc2---2026-12-19">[0.1.0-rc.2] - 2026-12-19<a class="headerlink" href="#010-rc2---2026-12-19" title="Permanent link">&para;</a></h2>
 <p>Second release candidate: DMA, the IWDG watchdog, the interrupt-mask pair, an I2C mode for use before the
@@ -1513,7 +1572,7 @@ verified on a target.</p>
   start-up, the H7 cache and DMA rules, dual core), <code>docs/kb-core-dependency.md</code>, <code>docs/misra-review.md</code>.</li>
 <li>The example under FreeRTOS (<code>-DEXAMPLE_RTOS=FREERTOS</code>, FreeRTOS-Kernel V11.1.0 pinned) and its CI build for G4.</li>
 </ul>
-<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>kb-core now lives in <code>kokeb-labs-platform</code>: <code>tools/kb_core_snapshot.py</code>, <code>third_party/kb-core.lock</code> and the docs
   name that address.</li>
@@ -1540,7 +1599,7 @@ verified on a target.</p>
 <li>kb-core copy re-pinned to kb-core <code>main</code> (<code>efd67da</code>); the snapshot tool copies the whole <code>cmake/</code> folder and refuses
   a commit that is not on <code>origin/main</code>.</li>
 </ul>
-<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The UART transmit enable is preceded by a signal fence, so the frame stores cannot move past it (with LTO too).</li>
 <li>The blocking-wait bound is enabled for any spelling of <code>KB_RTOS</code> and for an installed kb-core's FreeRTOS or host
